@@ -1,7 +1,7 @@
 {
   "name": "Wayne Protocol",
   "short_name": "Wayne Protocol",
-  "description": "Bat-terminal personal de entrenamiento, hábitos y nutrición.",
+  "description": "Diario personal de entrenamiento, hábitos y nutrición.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

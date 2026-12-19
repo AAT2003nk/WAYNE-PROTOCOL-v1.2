@@ -1,11 +1,12 @@
-const CACHE_NAME = 'wayne-protocol-v16';
+const CACHE_NAME = 'wayne-protocol-v21-rc4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
-  './app.js',
+  './icons.js', './app.js', './guides.js',
+  './onboarding.js', './progress.js', './feedback.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg', './apple-touch-icon.png'
 ];
 // Recursos externos: se intentan precachear para que funcionen offline desde
 // la primera visita, pero si fallan (sin red en el instante de instalar) no
@@ -32,18 +33,19 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('wayne-protocol-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
+  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin||!CORE_ASSETS.some(a=>new URL(a,self.registration.scope).href===event.request.url))return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if(response.ok){const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));}
         return response;
       }).catch(() => cached);
     })
@@ -61,11 +63,7 @@ self.addEventListener('fetch', (event) => {
    abres (ver maybeSendReminder en app.js). Esto es solo un extra opcional.
    ============================================================ */
 
-const SW_GENERIC_REMINDERS = [
-  { title: 'Alfred', body: '¿Ha registrado ya el protocolo de hoy, señor?' },
-  { title: 'Dick Grayson', body: '¡Eh! ¿Comiste bien hoy? Anótalo en el Wayne Protocol.' },
-  { title: 'Bruce Wayne', body: 'La disciplina no descansa. Registra tu día.' }
-];
+const SW_GENERIC_REMINDERS = [{title:'Wayne Protocol',body:'Recuerda registrar tu progreso de hoy.'}];
 
 function withinReminderWindow(hour){
   return (hour >= 8 && hour < 11) || (hour >= 22 && hour < 24);

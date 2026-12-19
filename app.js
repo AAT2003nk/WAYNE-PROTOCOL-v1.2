@@ -1,5 +1,5 @@
 /* ============================================================
-   WAYNE PROTOCOL v2.3 — lógica de la Bat-Terminal
+   WAYNE PROTOCOL 2.4 RC1
    Persistencia 100% local (localStorage). Sin backend.
    ============================================================ */
 
@@ -186,6 +186,12 @@ function ensureToday(data){
 }
 
 let state = loadData();
+// Conservar el cálculo de versiones anteriores como referencia pendiente de revisión.
+if(state.profile.kcalGoal && !state.profile.confirmed){
+ state.profile.previousEstimate=state.profile.kcalGoal;
+ state.profile.kcalGoal=null;state.profile.kcalGoalLabel=null;
+ saveData(state);
+}
 let today = ensureToday(state);
 
 /* ============================================================
@@ -206,7 +212,12 @@ function showModal(opts){
   const cancelBtn = document.getElementById('modalCancelBtn');
   const confirmBtn = document.getElementById('modalConfirmBtn');
 
-  titleEl.textContent = opts.title || '';
+  const picture=document.getElementById('setPicture');
+  picture.replaceChildren();
+  const move=opts.move && localMove(opts.move);
+  picture.hidden=!move;
+  if(move)picture.append(sketch(move),document.createTextNode(move[1]));
+  wpIconText(titleEl,opts.title || '');
   pendingOnConfirmSync = typeof opts.onConfirmSync === 'function' ? opts.onConfirmSync : null;
 
   if(opts.message){
@@ -228,7 +239,8 @@ function showModal(opts){
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'modal-list-btn';
-      btn.innerHTML = item.label;
+      wpIconText(btn,item.label);
+      if(item.detail){const detail=document.createElement('span');detail.className='list-btn-kcal';detail.textContent=item.detail;btn.appendChild(detail); }
       btn.addEventListener('click', () => closeModal(item.value));
       listEl.appendChild(btn);
     });
@@ -310,6 +322,7 @@ function hideLoadingModal(){
 }
 
 function closeModal(result){
+  document.getElementById('setPicture').hidden=true;
   document.getElementById('modalOverlay').hidden = true;
   pendingOnConfirmSync = null;
   if(modalResolve){
@@ -459,6 +472,7 @@ function renderHabits(){
       updateRadar();
       updateStreak();
       updateWeekly();
+      if(entry.done)window.protocolFeedback?.("habit","Hábito completado",list);
     });
 
     node.querySelector('.habit-remove').addEventListener('click', () => {
@@ -533,16 +547,16 @@ function updateRadar(){
   const statusText = document.getElementById('statusText');
   const statusDot = document.getElementById('statusDot');
   if(pct === 100){
-    statusText.textContent = 'PROTOCOLO COMPLETO — GOTHAM PROTEGIDA';
-    statusDot.style.background = '#ffb703';
-    statusDot.style.boxShadow = '0 0 10px #ffb703';
+    statusText.textContent = 'PROTOCOLO COMPLETO';
+    statusDot.style.background = 'var(--amber)';
+    statusDot.style.boxShadow = '0 0 10px var(--amber)';
   } else if(pct >= 50){
     statusText.textContent = 'PROTOCOLO EN PROGRESO';
-    statusDot.style.background = '#00e5c7';
-    statusDot.style.boxShadow = '0 0 8px #00e5c7';
+    statusDot.style.background = 'var(--accent)';
+    statusDot.style.boxShadow = '0 0 8px var(--accent)';
   } else {
     statusText.textContent = 'SISTEMA EN ESPERA';
-    statusDot.style.background = '#5f8481';
+    statusDot.style.background = 'var(--text-dim)';
     statusDot.style.boxShadow = 'none';
   }
 }
@@ -581,7 +595,7 @@ function tickClock(){
   // vigilancia de cambio de día real (hora local): si la fecha local cambió,
   // se crea el registro del nuevo día sin perder el anterior.
   const key = todayKey();
-  if(!state.days[key]){
+  if(today!==state.days[key]){
     today = ensureToday(state);
     renderAll();
   }
@@ -633,7 +647,7 @@ function updateStreak(){
     cursor.setDate(cursor.getDate() - 1);
   }
   const badge = getStreakBadge(streak);
-  document.getElementById('streakText').textContent = `RACHA: ${streak}${badge ? ' ' + badge : ''}`;
+  wpIconText(document.getElementById('streakText'),`RACHA: ${streak}${badge ? ' ' + badge : ''}`);
 
   if(todayComplete) maybeCelebrate('habits', streak);
 }
@@ -656,7 +670,7 @@ function updateTrainingStreak(){
     cursor.setDate(cursor.getDate() - 1);
   }
   const badge = getStreakBadge(streak);
-  document.getElementById('trainingStreak').textContent = `${streak} día${streak === 1 ? '' : 's'}${badge ? ' ' + badge : ''}`;
+  wpIconText(document.getElementById('trainingStreak'),`${streak} día${streak === 1 ? '' : 's'}${badge ? ' ' + badge : ''}`);
 
   if(fullyComplete) maybeCelebrate('training', streak);
 }
@@ -695,11 +709,11 @@ function maybeCelebrate(kind, streakCount){
     ? `Racha de ${streakCount} día${streakCount === 1 ? '' : 's'} con el 100% de tus hábitos.`
     : `Racha de ${streakCount} día${streakCount === 1 ? '' : 's'} completando todo el entreno.`;
 
-  showCelebration(badge || (kind === 'habits' ? '🦇' : '💪'), title, sub, weekDays);
+  showCelebration(badge || (kind === 'habits' ? '✓' : '💪'), title, sub, weekDays);
 }
 
 function showCelebration(emoji, title, sub, weekDays){
-  document.getElementById('celebrationEmoji').textContent = emoji;
+  wpIconText(document.getElementById('celebrationEmoji'),emoji);
   document.getElementById('celebrationTitle').textContent = title;
   document.getElementById('celebrationSub').textContent = sub;
 
@@ -711,7 +725,7 @@ function showCelebration(emoji, title, sub, weekDays){
     const span = document.createElement('span');
     span.textContent = d.label;
     const i = document.createElement('i');
-    i.textContent = d.done ? '✓' : '';
+    wpIconText(i,d.done ? '✓' : '');
     pill.appendChild(span);
     pill.appendChild(i);
     weekEl.appendChild(pill);
@@ -834,6 +848,7 @@ function checkAndUpdatePR(name, count){
 }
 
 function renderExercises(){
+  window.refreshMuscleRanks?.();
   const list = document.getElementById('trainingList');
   const tpl = document.getElementById('exerciseItemTpl');
   list.innerHTML = '';
@@ -940,102 +955,7 @@ function closeWorkoutSession(){
    aviso amable en vez de romper nada. En caché en memoria por nombre de
    ejercicio para no repetir la consulta cada vez que abres la sesión. */
 
-const exerciseGuideCache = {};
-
-async function fetchExerciseGuide(name){
-  if(exerciseGuideCache[name] !== undefined) return exerciseGuideCache[name];
-
-  try{
-    // 1) buscamos el ejercicio por nombre (probamos español, si no hay
-    //    resultado probamos inglés, que tiene muchísima más cobertura)
-    let suggestion = await searchWgerExercise(name, 2) // 2 = español en wger
-                  || await searchWgerExercise(name, 1); // 1 = inglés
-
-    if(!suggestion){
-      exerciseGuideCache[name] = null;
-      return null;
-    }
-
-    const baseId = suggestion.data.base_id || suggestion.data.id;
-    let imageUrl = null;
-    try{
-      const imgRes = await fetch(`https://wger.de/api/v2/exerciseimage/?exercise_base=${baseId}&format=json`);
-      if(imgRes.ok){
-        const imgData = await imgRes.json();
-        if(imgData.results && imgData.results.length > 0){
-          imageUrl = imgData.results[0].image;
-        }
-      }
-    }catch(err){ /* sin imagen, no pasa nada, seguimos con el texto */ }
-
-    const guide = {
-      name: suggestion.value || name,
-      description: (suggestion.data.category || '').toString(),
-      image: imageUrl,
-      baseId
-    };
-    exerciseGuideCache[name] = guide;
-    return guide;
-  }catch(err){
-    exerciseGuideCache[name] = null;
-    return null;
-  }
-}
-
-async function searchWgerExercise(name, language){
-  const url = `https://wger.de/api/v2/exercise/search/?term=${encodeURIComponent(name)}&language=${language}&format=json`;
-  const res = await fetch(url);
-  if(!res.ok) throw new Error('network');
-  const data = await res.json();
-  if(data.suggestions && data.suggestions.length > 0) return data.suggestions[0];
-  return null;
-}
-
-async function loadExerciseGuide(name){
-  const loadingEl = document.getElementById('exerciseGuideLoading');
-  const contentEl = document.getElementById('exerciseGuideContent');
-  const emptyEl = document.getElementById('exerciseGuideEmpty');
-  const imgEl = document.getElementById('exerciseGuideImg');
-
-  loadingEl.hidden = false;
-  contentEl.hidden = true;
-  emptyEl.hidden = true;
-
-  const guide = await fetchExerciseGuide(name);
-
-  // el usuario pudo cerrar la sesión o cambiar de ejercicio mientras cargaba
-  if(sessionExerciseIndex === null || !today.exercises[sessionExerciseIndex]) return;
-  if(today.exercises[sessionExerciseIndex].name !== name) return;
-
-  loadingEl.hidden = true;
-
-  if(!guide){
-    emptyEl.hidden = false;
-    return;
-  }
-
-  contentEl.hidden = false;
-  document.getElementById('exerciseGuideName').textContent = guide.name;
-  document.getElementById('exerciseGuideDesc').textContent = guide.description
-    ? `Categoría: ${guide.description}`
-    : 'Ejercicio encontrado en la base de datos de wger.';
-
-  if(guide.image){
-    imgEl.src = guide.image;
-    imgEl.hidden = false;
-  } else {
-    imgEl.hidden = true;
-  }
-
-  const linkEl = document.getElementById('exerciseGuideLink');
-  if(guide.baseId){
-    linkEl.href = `https://wger.de/en/exercise/${guide.baseId}/view/`;
-    linkEl.hidden = false;
-  } else {
-    linkEl.hidden = true;
-  }
-}
-
+function loadExerciseGuide(name){showMove(name);}
 function renderSessionSets(){
   if(sessionExerciseIndex === null) return;
   const ex = today.exercises[sessionExerciseIndex];
@@ -1058,6 +978,7 @@ function renderSessionSets(){
       const weightTxt = set.weight ? `${set.weight}kg × ` : '';
       node.querySelector('.session-set-info').textContent = `${weightTxt}${set.reps} reps`;
       node.querySelector('.session-set-tick').addEventListener('click', () => {
+        const beforeXP=window.muscleXP?.();
         set.done = !set.done;
         recomputeExerciseCountFromSets(sessionExerciseIndex);
         saveData(state);
@@ -1067,6 +988,7 @@ function renderSessionSets(){
         updateTrainingStreak();
         trainingCalendar.render();
         renderTrainingWeekChart();
+        if(set.done && Number(set.reps)>0){const afterXP=window.muscleXP?.();if(beforeXP&&afterXP&&afterXP.some((v,i)=>v>beforeXP[i]))window.protocolXP?.(beforeXP,afterXP);else window.protocolFeedback?.("set","Serie completada",list);}
       });
       node.querySelector('.session-set-remove').addEventListener('click', () => {
         ex.sets.splice(sIdx, 1);
@@ -1092,7 +1014,7 @@ async function addSessionSet(){
   const last = (state.exerciseLastSet && state.exerciseLastSet[ex.name]) || {};
 
   const fields = await showModal({
-    title: `Nueva serie — ${ex.name}`,
+    title: `Nueva serie — ${ex.name}`, move:ex.name,
     message: 'El peso es opcional (déjalo en blanco para ejercicios con peso corporal).',
     fields: [
       { key:'weight', label:'Peso (kg)', placeholder:'Ej. 20', type:'number', inputmode:'decimal', value: last.weight != null ? String(last.weight) : '' },
@@ -1444,7 +1366,7 @@ function parseFoodProduct(p){
 
 async function searchFoodApi(query){
   const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=6`;
-  const res = await fetch(url);
+  const res = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
   if(!res.ok) throw new Error('network');
   const data = await res.json();
   const products = (data.products || []).filter(p =>
@@ -1457,7 +1379,7 @@ async function searchFoodApi(query){
 
 async function lookupFoodByBarcode(barcode){
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`;
-  const res = await fetch(url);
+  const res = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
   if(!res.ok) throw new Error('network');
   const data = await res.json();
   if(data.status !== 1 || !data.product || !data.product.product_name) return null;
@@ -1487,6 +1409,7 @@ function pushMealEntries(slot, items){
   updateKcalSummary();
   updateDietStatusTheme();
   renderMonthCalendar();
+  if(items.length)window.protocolFeedback?.("food","Alimento registrado",document.getElementById("mealSlots"));
 }
 
 /* ---------------- PACKS DE COMIDA ----------------
@@ -1683,8 +1606,8 @@ async function addMealEntry(slot){
     title: `Añadir a ${slot}`,
     message: '¿Cómo quieres registrarlo?',
     list: [
-      { label: '📷 Escanear código de barras <span class="list-btn-kcal">cámara, al instante</span>', value: 'scan' },
-      { label: '🔍 Buscar producto <span class="list-btn-kcal">calcula kcal y macros solo</span>', value: 'search' },
+      { label: '📷 Escanear código de barras', value: 'scan' },
+      { label: '🔍 Buscar producto', value: 'search' },
       { label: '✍️ Añadir manualmente', value: 'manual' }
     ]
   });
@@ -1715,7 +1638,7 @@ async function addMealEntry(slot){
   });
   if(!query) return;
 
-  showLoadingModal('Consultando Alfred...', `Buscando "${query}" en la base de datos de alimentos.`);
+  showLoadingModal('Buscando alimentos…', `Buscando "${query}" en la base de datos de alimentos.`);
   let results = [];
   let failed = false;
   try{
@@ -1751,8 +1674,8 @@ async function addMealEntry(slot){
     const kcalTxt = r.kcalPerServing
       ? `${Math.round(r.kcalPerServing)} kcal/ración${r.servingSize ? ' ('+r.servingSize+')' : ''}`
       : `${Math.round(r.kcalPer100g)} kcal/100g`;
-    const label = `${r.name}${r.brand ? ' — ' + r.brand : ''}<span class="list-btn-kcal">${kcalTxt}</span>`;
-    return { label, value: r };
+    const label = `${r.name}${r.brand ? ' — ' + r.brand : ''}`;
+    return { label, detail:kcalTxt, value: r };
   });
   listOptions.push({ label: '✍️ Ninguno de estos, añadir manual', value: 'manual' });
 
@@ -2144,6 +2067,10 @@ function updateDietStatusTheme(){
 /* ---------------- NUTRICIÓN: PERFIL FÍSICO Y KCAL ---------------- */
 
 function renderProfileForm(){
+  document.getElementById('nutritionStatus').textContent=state.profile.previousEstimate&&!state.profile.confirmed?'La estimación anterior está en pausa. Revisa la actividad y el objetivo.':'';
+  document.getElementById('nutritionMode').value=nutritionMode(state.profile);
+  document.getElementById('kcalResult').hidden=true;
+  document.getElementById('clearEstimate').hidden=!state.profile.kcalGoal;
   const p = state.profile;
   document.getElementById('fWeight').value = p.weight ?? '';
   document.getElementById('fGoalWeight').value = p.goalWeight ?? '';
@@ -2158,7 +2085,7 @@ function readProfileForm(){
     weight: parseFloat(document.getElementById('fWeight').value) || null,
     goalWeight: parseFloat(document.getElementById('fGoalWeight').value) || null,
     age: parseInt(document.getElementById('fAge').value) || null,
-    height: parseInt(document.getElementById('fHeight').value) || null,
+    height: parseFloat(document.getElementById('fHeight').value) || null,
     sex: document.getElementById('fSex').value,
     activity: document.getElementById('fActivity').value
   };
@@ -2175,72 +2102,71 @@ function renderWeightProgress(){
   const current = state.profile.weight;
   const diff = (current - first);
   const sign = diff > 0 ? '+' : '';
-  el.innerHTML = `Peso inicial registrado: <strong>${first} kg</strong> · Variación: <strong>${sign}${diff.toFixed(1)} kg</strong> desde el ${hist[0].date}`;
+  el.textContent = `Peso inicial registrado: ${first} kg · Variación: ${sign}${diff.toFixed(1)} kg desde el ${hist[0].date}`;
 }
 
-async function calcAndShowKcal(){
-  const prevGoal = state.profile ? state.profile.kcalGoal : null;
-  const prevGoalLabel = state.profile ? state.profile.kcalGoalLabel : null;
-  const p = readProfileForm();
-  p.kcalGoal = prevGoal;
-  p.kcalGoalLabel = prevGoalLabel;
-  state.profile = p;
-
-  if(p.weight){
-    const hist = state.weightHistory;
-    const last = hist[hist.length - 1];
-    if(!last || last.weight !== p.weight){
-      hist.push({ date: todayKey(), weight: p.weight });
-    }
-  }
-  saveData(state);
-  renderWeightProgress();
-
-  const result = document.getElementById('kcalResult');
-  if(!p.weight || !p.height || !p.age){
-    await showModal({
-      title: 'Faltan datos',
-      message: 'Completa peso, altura y edad para calcular tu objetivo calórico.',
-      hideCancel: true,
-      confirmText: 'ENTENDIDO'
-    });
-    return;
-  }
-
-  // Fórmula Mifflin-St Jeor
-  let bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age;
-  bmr += (p.sex === 'm') ? 5 : -161;
-
-  const tdee = bmr * parseFloat(p.activity);
-
-  let goalLabel = 'OBJETIVO DIARIO SUGERIDO (MANTENIMIENTO)';
-  let goalKcal = tdee;
-
-  if(p.goalWeight){
-    if(p.goalWeight < p.weight - 0.5){
-      goalLabel = 'OBJETIVO DIARIO SUGERIDO (DÉFICIT)';
-      goalKcal = tdee * (1 - DEFICIT_RATIO);
-    } else if(p.goalWeight > p.weight + 0.5){
-      goalLabel = 'OBJETIVO DIARIO SUGERIDO (SUPERÁVIT)';
-      goalKcal = tdee * (1 + SURPLUS_RATIO);
-    }
-  }
-
-  const floor = (p.sex === 'm') ? MIN_KCAL_MALE : MIN_KCAL_FEMALE;
-  goalKcal = Math.max(floor, Math.round(goalKcal));
-
-  state.profile.kcalGoal = goalKcal;
-  state.profile.kcalGoalLabel = goalLabel;
-  saveData(state);
-
-  document.getElementById('bmrValue').textContent = `${Math.round(bmr)} kcal`;
-  document.getElementById('tdeeValue').textContent = `${Math.round(tdee)} kcal`;
-  document.getElementById('kcalGoalLabel').textContent = goalLabel;
-  document.getElementById('kcalGoalValue').textContent = `${goalKcal} kcal`;
-  result.hidden = false;
-
-  updateKcalSummary();
+function nutritionMode(p){
+  const selected=p.mode || state.protocolSetup?.goal;
+  if(['lose','gain','maintain'].includes(selected))return selected;
+  if(p.goalWeight&&p.weight)return p.goalWeight<p.weight?'lose':p.goalWeight>p.weight?'gain':'maintain';
+  return 'maintain';
 }
+function nutritionEstimate(p,mode){
+  if(!Number.isInteger(p.age)||p.age<18||p.age>100||!['m','f'].includes(p.sex)
+     ||!(p.weight>=30&&p.weight<=300&&p.height>=120&&p.height<=230)
+     ||!['1.2','1.375','1.55','1.725','1.9'].includes(p.activity))return null;
+  const basal=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);
+  const maintenance=basal*Number(p.activity);
+  const ratio=mode==='lose'?-DEFICIT_RATIO:mode==='gain'?SURPLUS_RATIO:0;
+  const raw=Math.round(maintenance*(1+ratio));
+  const min=p.sex==='m'?MIN_KCAL_MALE:MIN_KCAL_FEMALE;
+  const target=raw>=min?raw:null;
+  const label=mode==='lose'?'Déficit':mode==='gain'?'Superávit':'Mantenimiento';
+  return {basal:Math.round(basal),maintenance:Math.round(maintenance),target,label,
+    detail:`Base × ${p.activity} · ${label} (${Math.round(100*ratio)} %). ${target?'Estimación orientativa, no una prescripción.':'Fuera del intervalo de la calculadora. Consulta a un profesional.'} Solo adultos, salvo embarazo o lactancia.`};
+}
+function trackWeight(weight){
+  if(state.weightHistory.at(-1)?.weight!==weight)state.weightHistory.push({date:todayKey(),weight});
+}
+function calcAndShowKcal(){
+  const el=id=>document.getElementById(id);
+  const mode=el('nutritionMode').value,p=readProfileForm();
+  const result=nutritionEstimate(p,mode);
+  el('kcalResult').hidden=true;
+  if(!result || ![...el('panel-profile').querySelectorAll('input')].every(i=>i.checkValidity())){
+    el('nutritionStatus').textContent='Revisa peso, altura, sexo y edad. Cálculo para adultos de 18 a 100 años.';return;
+  }
+  if(p.goalWeight && ((mode==='lose'&&p.goalWeight>=p.weight)||(mode==='gain'&&p.goalWeight<=p.weight))){
+    el('nutritionStatus').textContent='El peso objetivo no coincide con la opción elegida.';return;
+  }
+  el('nutritionStatus').textContent='Vista previa · Tu diario sigue igual.';
+  el('bmrValue').textContent=result.basal+' kcal';
+  el('tdeeValue').textContent=result.maintenance+' kcal';
+  el('kcalGoalLabel').textContent='PROPUESTA · '+result.label.toUpperCase();
+  el('kcalGoalValue').textContent=result.target?result.target+' kcal':'Sin propuesta';
+  el('mathNote').textContent=result.detail;
+  el('kcalResult').hidden=false;
+  el('applyEstimate').hidden=!result.target;
+  el('applyEstimate').onclick=()=>{
+    if(!result.target)return;
+    state.profile={...state.profile,...p,mode,kcalGoal:result.target,kcalGoalLabel:result.label,confirmed:true};
+    if(state.protocolSetup)state.protocolSetup.goal=mode;
+    trackWeight(p.weight);saveData(state);renderWeightProgress();updateKcalSummary();
+    el('clearEstimate').hidden=false;el('applyEstimate').hidden=true;
+    el('nutritionStatus').textContent='Objetivo guardado · '+result.target+' kcal/día';
+  };
+}
+document.getElementById('panel-profile').addEventListener('input',()=>{
+  document.getElementById('kcalResult').hidden=true;
+  document.getElementById('nutritionStatus').textContent='';
+});
+document.getElementById('clearEstimate').onclick=()=>{
+ Object.assign(state.profile,{previousEstimate:null,confirmed:false,kcalGoal:null,kcalGoalLabel:null});
+ saveData(state);updateKcalSummary();
+ document.getElementById('clearEstimate').hidden=true;
+ document.getElementById('kcalResult').hidden=true;
+ document.getElementById('nutritionStatus').textContent='Diario sin meta calórica.';
+};
 
 document.getElementById('calcKcalBtn').addEventListener('click', calcAndShowKcal);
 
@@ -2595,7 +2521,7 @@ function closeSheet(id){
    cimiento para un futuro sistema de perfiles/Social de verdad. */
 
 const HANDLE_ADJECTIVES = ['dark','night','shadow','silent','stone','iron','steel','swift','grim','quiet'];
-const HANDLE_NOUNS = ['knight','wing','bat','falcon','wayne','gotham','vigil','raven','ghost','sentinel'];
+const HANDLE_NOUNS = ['knight','wing','bat','falcon','wayne','pulse','vigil','raven','ghost','sentinel'];
 
 function generateRandomHandle(){
   const a = HANDLE_ADJECTIVES[Math.floor(Math.random() * HANDLE_ADJECTIVES.length)];
@@ -2766,7 +2692,7 @@ function setupProfileSheet(){
    Mientras GOOGLE_CLIENT_ID no esté configurado, el botón lo explica en
    vez de fingir que funciona. */
 
-const GOOGLE_CLIENT_ID = '926885443193-n75bg3q6crlkfiu5gikgm5otnlhg3plc.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = ''; // Desactivado hasta verificar tokens en servidor.
 
 // Comprobación robusta: exige que sea una cadena no vacía con la forma real
 // de un Client ID de Google (termina en .apps.googleusercontent.com) y que
@@ -2842,8 +2768,8 @@ async function handleGoogleCredentialResponse(response){
 function startGoogleLink(){
   if(!googleClientConfigured()){
     showModal({
-      title: '🔗 Vincular con Google — falta configurar',
-      message: 'El código ya está preparado y funciona de verdad, pero necesita un Client ID de Google Cloud propio (son credenciales ligadas a tu cuenta, nadie puede crearlas por ti). Busca "GOOGLE_CLIENT_ID" en app.js y sigue las instrucciones del README para conseguir el tuyo gratis en unos minutos.',
+      title: 'Cuenta en la nube — próximamente',
+      message: 'La cuenta en la nube está desactivada hasta disponer de autenticación segura. Puedes exportar tus datos desde Perfil.',
       hideCancel: true, confirmText: 'ENTENDIDO'
     });
     return;
@@ -3088,7 +3014,7 @@ function renderDarkKnight(){
     dkEl('dkHeroNumber').textContent = stats.dayNumber;
     const past = stats.dayNumber - 1;
     dkEl('dkHeroSub').textContent = stats.todaySt.complete
-      ? 'Hoy ya está ganado ✔'
+      ? 'Hoy ya está ganado'
       : (past === 0
           ? 'Primer día del Arc. Empieza ahora.'
           : `${past} día${past === 1 ? '' : 's'} cumplido${past === 1 ? '' : 's'} · falta cerrar hoy`);
@@ -3109,8 +3035,8 @@ function dkDescribeBreak(){
   const info = dk.brokenInfo || {};
   const need = dk.minExerciseMin || DK_MIN_EXERCISE_MIN;
   const lines = [`El ${dkFormatDate(dk.brokenAt).toLowerCase()} no se cumplió el día:`];
-  lines.push(`• Ejercicio: ${info.exMin || 0}/${need} min ${info.exerciseOk ? '✔' : '✗'}`);
-  lines.push(`• Comida: ${info.kcal || 0} kcal (rango ${info.lo}–${info.hi}) ${info.foodOk ? '✔' : '✗'}`);
+  lines.push(`• Ejercicio: ${info.exMin || 0}/${need} min ${info.exerciseOk ? 'cumplido' : 'pendiente'}`);
+  lines.push(`• Comida: ${info.kcal || 0} kcal (rango ${info.lo}–${info.hi}) ${info.foodOk ? 'cumplido' : 'pendiente'}`);
   lines.push('');
   lines.push('El contador vuelve a cero. Tus datos siguen intactos; el Arc se reinicia cuando tú decidas.');
   return lines.join('\n');
@@ -3134,10 +3060,10 @@ function dkRenderExercise(){
   if(dk.timerStart){
     const m = Math.floor(elapsedMs / 60000);
     const s = Math.floor(elapsedMs / 1000) % 60;
-    btn.textContent = `■ TERMINAR · ${m}:${String(s).padStart(2, '0')}`;
+    wpIconText(btn,`■ TERMINAR · ${m}:${String(s).padStart(2, '0')}`);
     btn.classList.add('running');
   } else {
-    btn.textContent = '▶ INICIAR SESIÓN';
+    wpIconText(btn,'▶ INICIAR SESIÓN');
     btn.classList.remove('running');
   }
 }
@@ -3161,7 +3087,7 @@ function dkRenderFood(){
   let sub = `Rango válido del día: ${lo}–${hi} kcal`;
   if(kcal < lo) sub += ` · faltan ${lo - kcal}`;
   else if(kcal > hi) sub += ` · te pasas ${kcal - hi}`;
-  else sub += ' · en rango ✔';
+  else sub += ' · en rango';
   dkEl('dkFoodSub').textContent = sub;
 }
 
@@ -3178,7 +3104,7 @@ function dkRenderStatus(){
   el.className = 'dk-status';
   if(exOk && kcal >= lo && kcal <= hi){
     el.classList.add('ok');
-    el.textContent = '✔ DÍA CUMPLIDO';
+    wpIconText(el,'✔ DÍA CUMPLIDO');
     return;
   }
   const parts = [];
@@ -3190,7 +3116,7 @@ function dkRenderStatus(){
   if(kcal < lo) parts.push(`${lo - kcal} kcal por registrar`);
   if(kcal > hi){ warn = true; parts.push(`te pasas ${kcal - hi} kcal del límite (revisa lo registrado)`); }
   if(warn) el.classList.add('warn');
-  el.textContent = (warn ? '⚠ ' : 'FALTA: ') + parts.join(' · ');
+  wpIconText(el,(warn ? '⚠ ' : 'FALTA: ') + parts.join(' · '));
 }
 
 function dkRenderMeals(){
@@ -3275,7 +3201,7 @@ function dkRenderGrid(stats){
     const left = document.createElement('span');
     left.textContent = `SEMANA ${w + 1}`;
     const right = document.createElement('span');
-    right.textContent = weekDone === 7 ? '✔ COMPLETADA' : `${weekDone}/7`;
+    wpIconText(right,weekDone === 7 ? '✔ COMPLETADA' : `${weekDone}/7`);
     label.append(left, right);
     if(weekDone === 7) label.classList.add('done');
 
@@ -3409,7 +3335,15 @@ async function startDarkKnightFlow(){
     renderDarkKnight();
     return;
   }
-  let target = dk.kcalTarget || DK_DEFAULT_KCAL;
+  let target=state.profile.confirmed?state.profile.kcalGoal:null;
+  if(!target||target<DK_MIN_KCAL_TARGET||target>DK_MAX_KCAL_TARGET){
+    const value=await showModal({title:'Objetivo de Winter Arc',message:'Introduce tu objetivo acordado en kcal/día. Este modo es independiente del diario.',fields:[{key:'kcal',label:'Kcal por día',type:'number',inputmode:'numeric'}],confirmText:'CONTINUAR'});
+    if(!value)return;
+    target=Number(value.kcal);
+    if(!Number.isInteger(target)||target<DK_MIN_KCAL_TARGET||target>DK_MAX_KCAL_TARGET){
+      await showModal({title:'Revisa el objetivo',message:`Este modo admite valores entre ${DK_MIN_KCAL_TARGET} y ${DK_MAX_KCAL_TARGET} kcal.`,hideCancel:true});return;
+    }
+  }
 
   while(true){
     const choice = await showModal({
@@ -3569,11 +3503,12 @@ function setupBackup(){
     if(!file){ return; }
 
     try{
+      if(file.size>15*1024*1024)throw Error('Archivo demasiado grande');
       const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed = JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw Error('Clave no permitida');return value;});
       const payload = parsed.wayneProtocolData ? parsed.wayneProtocolData : parsed;
 
-      if(!payload || typeof payload !== 'object' || !payload.days || !payload.habitDefs){
+      if(!payload || typeof payload !== 'object' || !payload.days || typeof payload.days!=='object' || Array.isArray(payload.days) || !Array.isArray(payload.habitDefs) || !payload.habitDefs.every(h=>typeof h==='string') || Object.values(payload.days).some(d=>!d||typeof d!=='object'||!Array.isArray(d.exercises)||!d.habits)){
         await showModal({
           title: 'Archivo no válido',
           message: 'Este archivo no parece ser una copia de seguridad del Wayne Protocol.',
@@ -3627,7 +3562,7 @@ async function requestNotificationPermission(explain){
     if(explain){
       await showModal({
         title: '🔔 Notificaciones',
-        message: 'Este navegador no soporta notificaciones. Alfred no podrá avisarte por aquí.',
+        message: 'Este navegador no soporta notificaciones. ',
         hideCancel: true, confirmText: 'ENTENDIDO'
       });
     }
@@ -3638,7 +3573,7 @@ async function requestNotificationPermission(explain){
     if(explain){
       await showModal({
         title: '🔔 Notificaciones activas',
-        message: 'Ya están activadas. Alfred, Dick Grayson y Bruce te avisarán como mucho dos veces al día (mañana y noche) si se te olvida registrar algo. Usa "🧪 Probar notificación" para comprobar que te llegan bien.',
+        message: 'Ya están activadas. Te avisaremos como mucho dos veces al día (mañana y noche) si se te olvida registrar algo. Usa "Probar notificación" para comprobar que te llegan bien.',
         hideCancel: true, confirmText: 'PERFECTO'
       });
     }
@@ -3663,7 +3598,7 @@ async function requestNotificationPermission(explain){
   // setupModalSystem() para el porqué exacto de esto.
   await showModal({
     title: '🔔 Notificaciones',
-    message: 'Alfred, Dick Grayson y Bruce quieren mandarte como mucho 2 avisos al día (mañana y ~23:00) solo si se te olvida registrar algo. ¿Los activamos?',
+    message: 'Puedes recibir como mucho 2 avisos al día (mañana y ~23:00) solo si se te olvida registrar algo. ¿Los activamos?',
     confirmText: 'ACTIVAR',
     cancelText: 'AHORA NO',
     onConfirmSync: () => {
@@ -3672,7 +3607,7 @@ async function requestNotificationPermission(explain){
           registerPeriodicSyncBestEffort();
           showModal({
             title: '🔔 ¡Activadas!',
-            message: 'Prueba a tocar "🧪 Probar notificación" en el menú de Permisos para comprobar que te llega bien en este dispositivo.',
+            message: 'Prueba a tocar "Probar notificación" en el menú de Permisos para comprobar que te llega bien en este dispositivo.',
             hideCancel: true, confirmText: 'GENIAL'
           });
         } else if(result === 'denied'){
@@ -3761,33 +3696,9 @@ async function registerPeriodicSyncBestEffort(){
   }
 }
 
-/* ---------------- RECORDATORIOS: MENSAJES DE ALFRED / GRAYSON / BRUCE ---------------- */
-
-const ALFRED_MESSAGES = [
-  'Amo Bruce, el registro de hoy sigue en blanco. Gotham puede esperar cinco minutos; sus protocolos, no tanto.',
-  'Los protocolos de hoy siguen sin marcar. No voy a insistir más de la cuenta, señor... pero tomo nota.',
-  'Un caballero disciplinado también anota su jornada. Se lo recuerdo con cariño.'
-];
-const GRAYSON_MESSAGES = [
-  '¡Eh, jefe! ¿Ya registraste algo hoy? No hace falta ser perfecto, solo constante.',
-  '¿Comiste bien o solo café y adrenalina otra vez? Anótalo en el Wayne Protocol.',
-  '¿Entrenaste hoy o solo lo pensaste? Déjalo por escrito, que luego se te olvida.'
-];
-const BRUCE_MESSAGES = [
-  'La disciplina no descansa. Registra tu comida y tu entrenamiento de hoy.',
-  'Cada dato cuenta. Un minuto ahora te ahorra dudas mañana.',
-  'No hace falta un día perfecto, solo un día registrado.'
-];
-
 function pickRandomNotification(){
-  const pools = [
-    { sender: 'Alfred', messages: ALFRED_MESSAGES },
-    { sender: 'Dick Grayson', messages: GRAYSON_MESSAGES },
-    { sender: 'Bruce Wayne', messages: BRUCE_MESSAGES }
-  ];
-  const pool = pools[Math.floor(Math.random() * pools.length)];
-  const msg = pool.messages[Math.floor(Math.random() * pool.messages.length)];
-  return { title: pool.sender, body: msg };
+ const messages=['¿Cómo va tu día? Registra tus hábitos.', 'Tu diario de hoy sigue abierto.', 'Recuerda guardar tu entrenamiento y tus comidas.'];
+ return {title:'Wayne Protocol',body:messages[Math.floor(Math.random()*messages.length)]};
 }
 
 // Ventanas horarias suaves y no invasivas: mañana (8:00-11:00) y un rato
@@ -3911,6 +3822,7 @@ function setupHiddenReset(){
 /* ---------------- INIT ---------------- */
 
 function renderAll(){
+  window.refreshWalk?.();
   renderHabits();
   renderExercises();
   renderTrainingPacks();
@@ -3951,33 +3863,24 @@ renderAll();
 tickClock();
 maybeSendReminder();
 setInterval(tickClock, 1000);
-setTimeout(runOnboarding, 800);
+// El nuevo onboarding se inicia desde onboarding.js.
 
-/* ---------------- TEMAS OCULTOS: BATGIRL, YMIR, SPIDEY Y NOCTURNE ---------------- */
-
-const THEME_KEY = 'wayneProtocolTheme';
-
-function applyTheme(theme){
-  // En modo Caballero Oscuro manda el tema Winter Arc, sea cual sea el tema
-  // oculto que hubiera guardado el usuario (que se recupera al salir del modo).
-  const dk = isDarkKnightActive();
-  document.body.classList.toggle('theme-winter', dk);
-  document.body.classList.toggle('theme-batgirl', !dk && theme === 'batgirl');
-  document.body.classList.toggle('theme-ymir', !dk && theme === 'ymir');
-  document.body.classList.toggle('theme-spidey', !dk && theme === 'spidey');
-  document.body.classList.toggle('theme-nocturne', !dk && theme === 'nocturne');
+const THEME_KEY='wayneProtocolTheme';
+// Compatibilidad con preferencias antiguas y copias importadas
+function currentTheme(raw){
+ return ({batgirl:'superior',spidey:'infamous',elite:'ymir'})[raw] ||
+   (['superior','infamous','ymir','nocturne'].includes(raw)?raw:'default');
 }
-
-(function initTheme(){
-  let saved = localStorage.getItem(THEME_KEY) || 'default';
-  // migración silenciosa: quien ya hubiera activado el antiguo tema "elite"
-  // (renombrado a "ymir") no pierde su elección al actualizar.
-  if(saved === 'elite'){
-    saved = 'ymir';
-    localStorage.setItem(THEME_KEY, saved);
-  }
-  applyTheme(saved);
-})();
+function applyTheme(raw){
+ const theme=isDarkKnightActive()?'winter':currentTheme(raw);
+ for(const key of ['winter','superior','infamous','nocturne','ymir'])
+   document.body.classList.toggle('theme-'+key,key===theme);
+ document.body.classList.toggle('fluid',!['default','winter'].includes(theme));
+ document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
+}
+const initialTheme=currentTheme(localStorage.getItem(THEME_KEY));
+localStorage.setItem(THEME_KEY,initialTheme);
+applyTheme(initialTheme);
 
 // Patrón genérico: tocar 3 veces (en menos de 1.2s) una letra concreta de
 // "W.A.Y.N.E" alterna entre el tema por defecto y el tema oculto asociado.
@@ -3998,13 +3901,16 @@ function setupHiddenThemeTrigger(elementId, themeName){
       const next = current === themeName ? 'default' : themeName;
       localStorage.setItem(THEME_KEY, next);
       applyTheme(next);
+      const note=document.getElementById('themeNote');
+      note.textContent=({default:'Original',ymir:'Violeta',infamous:'Infamous',superior:'Superior',nocturne:'Nocturno'})[next];
+      note.hidden=false;clearTimeout(note.timer);note.timer=setTimeout(()=>note.hidden=true,1500);
     }
   });
 }
 
-setupHiddenThemeTrigger('batgirlTrigger', 'batgirl');
+setupHiddenThemeTrigger('superiorTrigger', 'superior');
 setupHiddenThemeTrigger('ymirTrigger', 'ymir');
-setupHiddenThemeTrigger('spideyTrigger', 'spidey');
+setupHiddenThemeTrigger('infamousTrigger', 'infamous');
 setupHiddenThemeTrigger('nocturneTrigger', 'nocturne');
 
 /* ---------------- SERVICE WORKER (PWA offline) ---------------- */

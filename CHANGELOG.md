@@ -79,3 +79,7 @@ Nuevo modo de hiperenfoque activable desde Perfil: rutina militar con mínimo 20
 ---
 
 *A partir de aquí, ver `README.md` para el estado actual de la app.*
+
+## v2.4 RC4
+- Iconografía SVG local y README orientado al producto web y su arquitectura.
+- Actualización de caché para distribuir los nuevos recursos.

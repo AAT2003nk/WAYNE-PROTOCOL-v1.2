@@ -1,0 +1,19 @@
+/* Protocol Feedback System: local, optional, no tracking. */
+(() => {
+const $=id=>document.getElementById(id), key='wayneFeedbackPrefs';
+let prefs={sound:false,visual:true,xp:true};try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)||'{}'));}catch{}
+let audio,lastSound=0,hideTimer;const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function unlock(){if(!prefs.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio ||= new C();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}
+ document.addEventListener('pointerdown',unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
+function tone(kind){if(!prefs.sound||!audio||audio.state!=='running'||document.hidden||Date.now()-lastSound<220)return;lastSound=Date.now();const notes=kind==='rank'?[523.25,659.25,783.99]:kind==='goal'?[440,659.25]:[kind==='food'?587.33:523.25,659.25];notes.forEach((f,i)=>{const t=audio.currentTime+i*.09,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.23);});}
+const toast=document.createElement('div');toast.className='pfs-toast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(toast);
+window.protocolFeedback=(kind,message,target)=>{tone(kind);if(!prefs.visual)return;toast.textContent=message;toast.hidden=false;clearTimeout(hideTimer);hideTimer=setTimeout(()=>toast.hidden=true,1800);if(target&&!reduced()){target.classList.remove('pfs-pulse');void target.offsetWidth;target.classList.add('pfs-pulse');setTimeout(()=>target.classList.remove('pfs-pulse'),650);}};
+window.protocolXP=(before,after)=>{if(!before||!after)return;const gain=after.reduce((s,v,i)=>s+Math.max(0,v-before[i]),0);if(!gain)return;const thresholds=[10,150,400,800,1500,2500],rank=after.some((v,i)=>thresholds.some(t=>before[i]<t&&v>=t));if(!prefs.xp){window.protocolFeedback('set','Serie completada',$('sessionSetList'));return;}window.protocolFeedback(rank?'rank':'set',`+${gain} XP${rank?' · Nuevo rango':''}`,$('sessionSetList'));if(!prefs.visual||reduced())return;const start=performance.now();function frame(now){if(toast.hidden||!prefs.xp)return;const p=Math.min(1,(now-start)/450);toast.textContent=`+${Math.round(gain*p)} XP${p===1&&rank?' · Nuevo rango':''}`;if(p<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);};
+for(const k of ['sound','visual','xp']){const el=$('pfs-'+k);el.checked=!!prefs[k];el.addEventListener('change',()=>{prefs[k]=el.checked;try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}if(k==='sound'&&el.checked){unlock();}if(!prefs.visual)toast.hidden=true;});}
+$('pfs-preview').onclick=()=>{unlock();window.protocolFeedback('goal','Así suena tu progreso',$('pfs-preview'));};
+// Optional focus timer, no automatic repeat or reward for cancellation.
+let end=0,interval=0;const display=$('focus-display'),startBtn=$('focus-start'),cancel=$('focus-cancel'),minutes=$('focus-minutes');
+function draw(){const left=Math.max(0,Math.ceil((end-Date.now())/1000));display.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(!left&&end){stop();display.textContent='Completado';window.protocolFeedback('goal','Tiempo completado',$('focus-panel'));}}
+function stop(){clearInterval(interval);end=0;startBtn.disabled=false;minutes.disabled=false;cancel.disabled=true;}
+startBtn.onclick=()=>{const n=Number(minutes.value);if(!Number.isInteger(n)||n<1||n>180||end)return;end=Date.now()+n*60000;startBtn.disabled=true;minutes.disabled=true;cancel.disabled=false;draw();interval=setInterval(draw,250);};cancel.onclick=()=>{stop();display.textContent='Cancelado';};document.addEventListener('visibilitychange',()=>{if(end&&!document.hidden)draw();});
+})();

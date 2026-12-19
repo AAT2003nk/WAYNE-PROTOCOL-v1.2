@@ -48,7 +48,7 @@ html,body{
 
 body{
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(0,229,199,0.08), transparent 60%),
+    radial-gradient(ellipse at 50% -10%, rgba(var(--glow,0,229,199),0.08), transparent 60%),
     var(--bg);
 }
 
@@ -74,7 +74,7 @@ body{
   padding:28px 20px 20px;
   text-align:center;
   border-bottom:1px solid var(--line);
-  background:linear-gradient(to bottom, rgba(0,229,199,0.04), transparent);
+  background:linear-gradient(to bottom, rgba(var(--glow,0,229,199),0.04), transparent);
 }
 
 .hud-top{
@@ -90,7 +90,7 @@ body{
   letter-spacing:8px;
   font-size:22px;
   color:var(--accent);
-  text-shadow:0 0 12px rgba(0,229,199,0.55);
+  text-shadow:0 0 12px rgba(var(--glow,0,229,199),0.55);
 }
 
 .brand-sub{
@@ -110,7 +110,7 @@ body{
   width:200px;
   height:200px;
   color:var(--accent);
-  filter:drop-shadow(0 0 8px rgba(0,229,199,0.5));
+  filter:drop-shadow(0 0 8px rgba(var(--glow,0,229,199),0.5));
 }
 
 .radar-ring{
@@ -131,7 +131,7 @@ body{
   stroke-width:6;
   stroke-linecap:round;
   transition:stroke-dasharray 0.6s ease;
-  filter:drop-shadow(0 0 6px rgba(0,229,199,0.8));
+  filter:drop-shadow(0 0 6px rgba(var(--glow,0,229,199),0.8));
 }
 
 .bat-icon{
@@ -282,7 +282,7 @@ main{
   line-height:1;
   cursor:pointer;
 }
-.icon-btn:active{ background:rgba(0,229,199,0.15); }
+.icon-btn:active{ background:rgba(var(--glow,0,229,199),0.15); }
 
 /* ---------- CHECKLIST ---------- */
 .checklist{
@@ -397,7 +397,7 @@ main{
   width:100%;
   background:var(--accent);
   transition:height 0.5s ease;
-  box-shadow:0 0 6px rgba(0,229,199,0.5);
+  box-shadow:0 0 6px rgba(var(--glow,0,229,199),0.5);
 }
 
 .week-bar.empty{
@@ -474,7 +474,7 @@ main{
 
 .habit-item input:checked + .habit-box{
   background:var(--accent);
-  box-shadow:0 0 8px rgba(0,229,199,0.7);
+  box-shadow:0 0 8px rgba(var(--glow,0,229,199),0.7);
 }
 .habit-item input:checked + .habit-box::after{
   content:"";
@@ -535,7 +535,7 @@ main{
   font-size:14px;
   cursor:pointer;
 }
-.ex-btn:active{ background:rgba(0,229,199,0.15); }
+.ex-btn:active{ background:rgba(var(--glow,0,229,199),0.15); }
 
 .ex-count{
   min-width:24px;
@@ -782,7 +782,7 @@ main{
   letter-spacing:1px;
   cursor:pointer;
 }
-.btn-ghost:active{ background:rgba(0,229,199,0.15); }
+.btn-ghost:active{ background:rgba(var(--glow,0,229,199),0.15); }
 
 .save-flag{
   font-size:10px;
@@ -855,146 +855,6 @@ main{
 @media (min-width: 600px){
   .brand{ font-size:26px; }
   .radar{ width:220px; height:220px; }
-}
-
-/* ============================================================
-   TEMA OCULTO — BATGIRL · EDICIÓN YMIR (rosa + pastel, pulido iOS-fluid)
-   Se activa con triple toque en la "E" de W.A.Y.N.E
-   Misma paleta rosa de siempre, pero con el mismo acabado que el tema Ymir:
-   glass-blur en tarjetas/modales y transiciones suaves tipo spring.
-   ============================================================ */
-
-body.theme-batgirl{
-  --bg: #fff2f8;
-  --bg-panel: #ffe3f1;
-  --bg-panel-2: #fff0f8;
-  --line: #f6c9e0;
-  --accent: #ff5da2;
-  --accent-dim: #e79dc2;
-  --amber: #b892ff;
-  --text: #7a2b52;
-  --text-dim: #c48fab;
-  --danger: #e0447b;
-}
-
-body.theme-batgirl{
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(255,93,162,0.10), transparent 60%),
-    var(--bg);
-}
-
-body.theme-batgirl .vignette{
-  box-shadow: inset 0 0 160px rgba(122,43,82,0.18);
-}
-
-body.theme-batgirl .hud{
-  background:linear-gradient(to bottom, rgba(255,93,162,0.08), transparent);
-}
-
-body.theme-batgirl .brand{
-  text-shadow:0 0 12px rgba(255,93,162,0.45);
-}
-
-body.theme-batgirl .radar{
-  filter:drop-shadow(0 0 8px rgba(255,93,162,0.45));
-}
-
-body.theme-batgirl .radar-arc{
-  filter:drop-shadow(0 0 6px rgba(255,93,162,0.7));
-}
-
-body.theme-batgirl .radar-day{
-  text-shadow:0 0 8px rgba(184,146,255,0.5);
-}
-
-body.theme-batgirl .icon-btn:active{ background:rgba(255,93,162,0.15); }
-
-body.theme-batgirl .habit-item input:checked + .habit-box{
-  box-shadow:0 0 8px rgba(255,93,162,0.6);
-}
-
-body.theme-batgirl .ex-btn:active{ background:rgba(255,93,162,0.15); }
-
-body.theme-batgirl .water-track span.filled,
-body.theme-batgirl .meal-track span.filled{
-  box-shadow:0 0 6px rgba(255,93,162,0.55);
-}
-
-body.theme-batgirl .wip-tag{
-  background:rgba(184,146,255,0.18);
-  border:1px solid rgba(184,146,255,0.45);
-}
-
-body.theme-batgirl .btn-ghost:active{ background:rgba(255,93,162,0.15); }
-
-body.theme-batgirl .reset-btn{
-  border:1px solid rgba(224,68,123,0.4);
-}
-
-/* ---------- BATGIRL · YMIR: pulido "iOS fluid" (glass blur claro + spring) ---------- */
-
-body.theme-batgirl .panel,
-body.theme-batgirl .modal-box,
-body.theme-batgirl .sheet-card{
-  backdrop-filter:blur(20px) saturate(160%);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(255,227,241,0.72);
-  transition:transform 0.35s cubic-bezier(.16,1,.3,1), box-shadow 0.35s ease;
-}
-
-body.theme-batgirl .modal-overlay,
-body.theme-batgirl .sheet-overlay,
-body.theme-batgirl .celebration-overlay{
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
-}
-
-body.theme-batgirl .modal-box{
-  animation:ymirModalIn 0.4s cubic-bezier(.16,1,.3,1);
-}
-
-body.theme-batgirl .sheet-card{
-  animation:sheetUp 0.4s cubic-bezier(.16,1,.3,1);
-}
-
-body.theme-batgirl .app-track{
-  transition:transform 0.45s cubic-bezier(.16,1,.3,1);
-}
-
-body.theme-batgirl .hot-bar{
-  backdrop-filter:blur(20px) saturate(160%);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(255,227,241,0.78);
-}
-
-body.theme-batgirl .hot-btn,
-body.theme-batgirl .habit-item,
-body.theme-batgirl .exercise-row,
-body.theme-batgirl .pin-item{
-  transition:transform 0.25s cubic-bezier(.16,1,.3,1);
-}
-body.theme-batgirl .hot-btn:active{
-  transform:scale(0.9);
-}
-
-body.theme-batgirl .week-bar,
-body.theme-batgirl .radar-arc{
-  transition:height 0.6s cubic-bezier(.16,1,.3,1), stroke-dasharray 0.6s cubic-bezier(.16,1,.3,1);
-}
-body.theme-batgirl .reset-btn:active{ background:rgba(224,68,123,0.12); }
-
-body.theme-batgirl .week-bar{
-  box-shadow:0 0 6px rgba(255,93,162,0.45);
-}
-
-body.theme-batgirl .scanlines{
-  background:repeating-linear-gradient(
-    to bottom,
-    rgba(122,43,82,0.02) 0px,
-    rgba(122,43,82,0.02) 1px,
-    transparent 2px,
-    transparent 3px
-  );
 }
 
 /* ---------- SALÓN DE LA FAMA (PINS) ---------- */
@@ -1109,7 +969,7 @@ body.theme-batgirl .scanlines{
   border:1px solid var(--accent-dim);
   border-radius:6px;
   padding:20px;
-  box-shadow:0 0 30px rgba(0,229,199,0.15);
+  box-shadow:0 0 30px rgba(var(--glow,0,229,199),0.15);
   animation:modalIn 0.2s ease;
 }
 
@@ -1266,10 +1126,10 @@ body.theme-batgirl .scanlines{
 
 /* ============================================================
    TEMA MODO DIETA (solo aplica sobre el tema Default;
-   si Batgirl está activo, #screenDiet hereda el rosa sin romperse)
+   si el tema claro está activo, #screenDiet hereda el rosa sin romperse)
    ============================================================ */
 
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet{
+body:not(.fluid) #screenDiet{
   --bg: #0a0503;
   --bg-panel: #1a0f08;
   --bg-panel-2: #20130a;
@@ -1282,22 +1142,22 @@ body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne
 }
 
 /* Varios "brillos"/glow de la app están escritos con el teal fijo
-   (rgba(0,229,199,...)) en vez de con variables, así que en el Modo Dieta
+   (rgba(var(--glow,0,229,199),...)) en vez de con variables, así que en el Modo Dieta
    se veían azulados encima del naranja. Aquí se sobreescriben a blanco
    para que casen con la estética "ember" sin tocar el resto de la app. */
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet .brand{
+body:not(.fluid) #screenDiet .brand{
   text-shadow:0 0 12px rgba(255,255,255,0.45);
 }
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet .radar{
+body:not(.fluid) #screenDiet .radar{
   filter:drop-shadow(0 0 8px rgba(255,255,255,0.35));
 }
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet .radar-arc{
+body:not(.fluid) #screenDiet .radar-arc{
   filter:drop-shadow(0 0 6px rgba(255,255,255,0.55));
 }
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet .icon-btn:active{
+body:not(.fluid) #screenDiet .icon-btn:active{
   background:rgba(255,255,255,0.14);
 }
-body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne) #screenDiet .btn-ghost:active{
+body:not(.fluid) #screenDiet .btn-ghost:active{
   background:rgba(255,255,255,0.14);
 }
 
@@ -1450,7 +1310,7 @@ body:not(.theme-batgirl):not(.theme-ymir):not(.theme-spidey):not(.theme-nocturne
   box-shadow:0 0 6px rgba(255,138,61,0.5);
 }
 
-body.theme-batgirl .water-track-diet span.filled{
+body.theme-nocturne .water-track-diet span.filled{
   box-shadow:0 0 6px rgba(255,93,162,0.55);
 }
 
@@ -1642,12 +1502,12 @@ body.theme-batgirl .water-track-diet span.filled{
 
 /* ---------- ESTADO DINÁMICO DEL MODO DIETA (adherencia reciente) ---------- */
 
-body:not(.theme-batgirl) #screenDiet.status-good{
+body:not(.fluid) #screenDiet.status-good{
   --accent:#35c96b;
   --accent-dim:#1d6b3a;
 }
 
-body:not(.theme-batgirl) #screenDiet.status-alert{
+body:not(.fluid) #screenDiet.status-alert{
   --accent:#ff5555;
   --accent-dim:#8a1f1f;
 }
@@ -1709,7 +1569,7 @@ body:not(.theme-batgirl) #screenDiet.status-alert{
   left:0; bottom:0;
   height:2px;
   width:100%;
-  background:var(--accent, #00e5c7);
+  background:var(--accent, var(--accent));
   transform-origin:left;
   animation:undoShrink 5s linear forwards;
 }
@@ -1790,7 +1650,7 @@ body:not(.theme-batgirl) #screenDiet.status-alert{
 .scanner-reticle{
   position:absolute;
   inset:18% 8%;
-  border:2px solid var(--accent, #00e5c7);
+  border:2px solid var(--accent, var(--accent));
   border-radius:6px;
   box-shadow:0 0 0 2000px rgba(0,0,0,0.35);
   pointer-events:none;
@@ -1887,7 +1747,7 @@ body:not(.theme-batgirl) #screenDiet.status-alert{
    código y en pantalla ahora es siempre "Ymir".
    ============================================================ */
 
-body.theme-ymir{
+body.fluid{
   --bg: #0A0B0E;
   --bg-panel: #12141A;
   --bg-panel-2: #171922;
@@ -1902,216 +1762,216 @@ body.theme-ymir{
   --font-mono: 'Plus Jakarta Sans', sans-serif;
 }
 
-body.theme-ymir{
+body.fluid{
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(139,92,246,0.12), transparent 60%),
+    radial-gradient(ellipse at 50% -10%, rgba(var(--glow),0.12), transparent 60%),
     var(--bg);
   letter-spacing:0;
 }
 
 /* Fuera el HUD táctico: sin scanlines ni viñeta pesada — estética limpia */
-body.theme-ymir .scanlines{ display:none; }
-body.theme-ymir .vignette{ box-shadow: inset 0 0 100px rgba(0,0,0,0.35); }
+body.fluid .scanlines{ display:none; }
+body.fluid .vignette{ box-shadow: inset 0 0 100px rgba(0,0,0,0.35); }
 
-body.theme-ymir .hud{
-  background:linear-gradient(to bottom, rgba(139,92,246,0.08), transparent);
+body.fluid .hud{
+  background:linear-gradient(to bottom, rgba(var(--glow),0.08), transparent);
 }
 
-body.theme-ymir .brand{
+body.fluid .brand{
   font-weight:800;
   letter-spacing:2px;
-  text-shadow:0 0 18px rgba(139,92,246,0.5);
+  text-shadow:0 0 18px rgba(var(--glow),0.5);
 }
 
-body.theme-ymir .brand-sub{
+body.fluid .brand-sub{
   letter-spacing:3px;
   font-weight:500;
 }
 
 /* Anillos: se queda solo el aro principal, fuera cruces y aros decorativos
    sobrantes, para un look tipo "Apple Watch" limpio y premium */
-body.theme-ymir .radar-cross{ display:none; }
-body.theme-ymir .radar-ring.ring-outer{ opacity:0; }
-body.theme-ymir .radar{
-  filter:drop-shadow(0 0 20px rgba(139,92,246,0.35));
+body.fluid .radar-cross{ display:none; }
+body.fluid .radar-ring.ring-outer{ opacity:0; }
+body.fluid .radar{
+  filter:drop-shadow(0 0 20px rgba(var(--glow),0.35));
 }
-body.theme-ymir .radar-arc{
+body.fluid .radar-arc{
   stroke-width:9;
   stroke-linecap:round;
-  filter:drop-shadow(0 0 10px rgba(139,92,246,0.85));
+  filter:drop-shadow(0 0 10px rgba(var(--glow),0.85));
 }
-body.theme-ymir #radarArc{ stroke:url(#ymirArcGradientMain); }
-body.theme-ymir #dietArc{ stroke:url(#ymirArcGradientDiet); }
+body.fluid #radarArc{ stroke:url(#ymirArcGradientMain); }
+body.fluid #dietArc{ stroke:url(#ymirArcGradientDiet); }
 
-body.theme-ymir .radar-pct{
+body.fluid .radar-pct{
   font-weight:800;
   font-size:26px;
 }
 
-body.theme-ymir .radar-day,
-body.theme-ymir .diet-kcal-today{
+body.fluid .radar-day,
+body.fluid .diet-kcal-today{
   color:var(--amber) !important;
-  text-shadow:0 0 10px rgba(6,182,212,0.5);
+  text-shadow:0 0 10px rgba(var(--glow),0.5);
   font-weight:700;
 }
 
-body.theme-ymir .bat-icon{
+body.fluid .bat-icon{
   opacity:0.5;
 }
 
 /* Tarjetas: esquinas muy redondeadas, borde mínimo, sombra suave */
-body.theme-ymir .panel,
-body.theme-ymir .modal-box,
-body.theme-ymir .habit-item label,
-body.theme-ymir .exercise-row,
-body.theme-ymir .log-entry,
-body.theme-ymir .pin-item,
-body.theme-ymir .meal-slot,
-body.theme-ymir .kcal-box,
-body.theme-ymir .week-stat,
-body.theme-ymir .macro-chip,
-body.theme-ymir .nutri-stat,
-body.theme-ymir .field input,
-body.theme-ymir .field select,
-body.theme-ymir .modal-field input,
-body.theme-ymir .modal-input,
-body.theme-ymir #logNote,
-body.theme-ymir .cal-cell{
+body.fluid .panel,
+body.fluid .modal-box,
+body.fluid .habit-item label,
+body.fluid .exercise-row,
+body.fluid .log-entry,
+body.fluid .pin-item,
+body.fluid .meal-slot,
+body.fluid .kcal-box,
+body.fluid .week-stat,
+body.fluid .macro-chip,
+body.fluid .nutri-stat,
+body.fluid .field input,
+body.fluid .field select,
+body.fluid .modal-field input,
+body.fluid .modal-input,
+body.fluid #logNote,
+body.fluid .cal-cell{
   border-radius:20px;
   box-shadow:0 4px 18px rgba(0,0,0,0.35);
 }
 
-body.theme-ymir .panel{
+body.fluid .panel{
   border-radius:24px;
   padding:20px;
 }
-body.theme-ymir .panel::before{
+body.fluid .panel::before{
   display:none; /* el detalle táctico de la esquina no encaja aquí */
 }
 
-body.theme-ymir .cal-cell{
+body.fluid .cal-cell{
   border-radius:8px;
   box-shadow:none;
 }
 
-body.theme-ymir .habit-box{
+body.fluid .habit-box{
   border-radius:7px;
 }
-body.theme-ymir .water-track-diet span,
-body.theme-ymir .water-track span,
-body.theme-ymir .meal-track span{
+body.fluid .water-track-diet span,
+body.fluid .water-track span,
+body.fluid .meal-track span{
   border-radius:6px;
 }
 
-body.theme-ymir .habit-item input:checked + .habit-box{
-  box-shadow:0 0 14px rgba(139,92,246,0.75);
+body.fluid .habit-item input:checked + .habit-box{
+  box-shadow:0 0 14px rgba(var(--glow),0.75);
 }
-body.theme-ymir .water-track-diet span.filled{
-  box-shadow:0 0 10px rgba(139,92,246,0.6);
+body.fluid .water-track-diet span.filled{
+  box-shadow:0 0 10px rgba(var(--glow),0.6);
 }
 
 /* Botones: forma de píldora, microinteracción "press scale" y brillo CTA */
-body.theme-ymir .btn-ghost,
-body.theme-ymir .backup-btn,
-body.theme-ymir .reset-btn,
-body.theme-ymir .icon-btn,
-body.theme-ymir .ex-btn,
-body.theme-ymir .cal-nav-btn,
-body.theme-ymir .peek-tab,
-body.theme-ymir .modal-list-btn,
-body.theme-ymir .camera-btn{
+body.fluid .btn-ghost,
+body.fluid .backup-btn,
+body.fluid .reset-btn,
+body.fluid .icon-btn,
+body.fluid .ex-btn,
+body.fluid .cal-nav-btn,
+body.fluid .peek-tab,
+body.fluid .modal-list-btn,
+body.fluid .camera-btn{
   border-radius:14px;
   transition:transform 0.15s cubic-bezier(.4,0,.2,1), box-shadow 0.15s ease, background 0.15s ease;
 }
 
-body.theme-ymir .btn-ghost:active,
-body.theme-ymir .backup-btn:active,
-body.theme-ymir .icon-btn:active,
-body.theme-ymir .ex-btn:active,
-body.theme-ymir .cal-nav-btn:active,
-body.theme-ymir .modal-list-btn:active,
-body.theme-ymir .camera-btn:active,
-body.theme-ymir .habit-remove:active,
-body.theme-ymir .pin-remove:active,
-body.theme-ymir .meal-entry-remove:active,
-body.theme-ymir .ex-remove:active{
+body.fluid .btn-ghost:active,
+body.fluid .backup-btn:active,
+body.fluid .icon-btn:active,
+body.fluid .ex-btn:active,
+body.fluid .cal-nav-btn:active,
+body.fluid .modal-list-btn:active,
+body.fluid .camera-btn:active,
+body.fluid .habit-remove:active,
+body.fluid .pin-remove:active,
+body.fluid .meal-entry-remove:active,
+body.fluid .ex-remove:active{
   transform:scale(0.97);
 }
 
-body.theme-ymir #calcKcalBtn,
-body.theme-ymir #saveNoteBtn,
-body.theme-ymir #exportBtn,
-body.theme-ymir .modal-confirm{
+body.fluid #calcKcalBtn,
+body.fluid #saveNoteBtn,
+body.fluid #exportBtn,
+body.fluid .modal-confirm{
   background:var(--accent);
-  color:#0A0B0E;
+  color:var(--ink);
   font-weight:700;
   border:none;
-  box-shadow:0 6px 20px rgba(139,92,246,0.45);
+  box-shadow:0 6px 20px rgba(var(--glow),0.45);
 }
-body.theme-ymir #calcKcalBtn:active,
-body.theme-ymir #saveNoteBtn:active,
-body.theme-ymir #exportBtn:active,
-body.theme-ymir .modal-confirm:active{
+body.fluid #calcKcalBtn:active,
+body.fluid #saveNoteBtn:active,
+body.fluid #exportBtn:active,
+body.fluid .modal-confirm:active{
   background:var(--accent);
   transform:scale(0.97);
-  box-shadow:0 3px 12px rgba(139,92,246,0.4);
+  box-shadow:0 3px 12px rgba(var(--glow),0.4);
 }
 
-body.theme-ymir .peek-tab{
-  box-shadow:0 4px 16px rgba(139,92,246,0.35);
+body.fluid .peek-tab{
+  box-shadow:0 4px 16px rgba(var(--glow),0.35);
 }
 
 /* Badges tipo "gamificación" para rachas, estados y etiquetas destacadas */
-body.theme-ymir .streak,
-body.theme-ymir .training-streak strong,
-body.theme-ymir .week-day-label.today,
-body.theme-ymir .wip-tag,
-body.theme-ymir .cal-dot-good,
-body.theme-ymir .status-dot{
+body.fluid .streak,
+body.fluid .training-streak strong,
+body.fluid .week-day-label.today,
+body.fluid .wip-tag,
+body.fluid .cal-dot-good,
+body.fluid .status-dot{
   border-radius:999px;
 }
 
-body.theme-ymir .streak{
-  border:1px solid rgba(139,92,246,0.4);
+body.fluid .streak{
+  border:1px solid rgba(var(--glow),0.4);
   padding:4px 10px;
   border-radius:999px;
-  background:rgba(139,92,246,0.08);
+  background:rgba(var(--glow),0.08);
 }
 
-body.theme-ymir .gold-banner{
+body.fluid .gold-banner{
   border-radius:14px;
 }
 
-body.theme-ymir .panel-eyebrow{
+body.fluid .panel-eyebrow{
   color:var(--amber);
 }
 
 /* Números/métricas: peso extra bold y look "de precisión" */
-body.theme-ymir .kcal-box strong,
-body.theme-ymir .macro-chip strong,
-body.theme-ymir .week-stat strong,
-body.theme-ymir .training-total strong,
-body.theme-ymir .radar-pct,
-body.theme-ymir .diet-pct{
+body.fluid .kcal-box strong,
+body.fluid .macro-chip strong,
+body.fluid .week-stat strong,
+body.fluid .training-total strong,
+body.fluid .radar-pct,
+body.fluid .diet-pct{
   font-weight:800;
   letter-spacing:-0.5px;
 }
 
-body.theme-ymir .nutri-label,
-body.theme-ymir .kcal-label,
-body.theme-ymir .panel-head h2{
+body.fluid .nutri-label,
+body.fluid .kcal-label,
+body.fluid .panel-head h2{
   letter-spacing:1.5px;
 }
 
-body.theme-ymir .undo-toast{
+body.fluid .undo-toast{
   border-radius:16px;
 }
-body.theme-ymir .undo-toast-btn{
+body.fluid .undo-toast-btn{
   border-radius:999px;
 }
 
-body.theme-ymir .scanner-frame,
-body.theme-ymir .scanner-close{
+body.fluid .scanner-frame,
+body.fluid .scanner-close{
   border-radius:18px;
 }
 
@@ -2260,7 +2120,7 @@ body.theme-ymir .scanner-close{
   border-radius:18px;
   padding:28px 24px 24px;
   text-align:center;
-  box-shadow:0 0 50px rgba(0,229,199,0.15);
+  box-shadow:0 0 50px rgba(var(--glow,0,229,199),0.15);
   animation:celebrationPop 0.4s cubic-bezier(.34,1.56,.64,1);
 }
 
@@ -2333,7 +2193,7 @@ body.theme-ymir .scanner-close{
   background:var(--accent);
   border-color:var(--accent);
   color:#05080a;
-  box-shadow:0 0 10px rgba(0,229,199,0.6);
+  box-shadow:0 0 10px rgba(var(--glow,0,229,199),0.6);
 }
 
 .celebration-day.today i{
@@ -2438,7 +2298,7 @@ body.theme-ymir .scanner-close{
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow:0 6px 18px rgba(0,229,199,0.4);
+  box-shadow:0 6px 18px rgba(var(--glow,0,229,199),0.4);
 }
 .hot-btn-plus:active .hot-plus-icon{
   transform:scale(0.94);
@@ -2567,23 +2427,23 @@ body.theme-ymir .scanner-close{
 
 /* ---------- YMIR: pulido "iOS fluid" (glass blur + spring transitions) ---------- */
 
-body.theme-ymir .panel,
-body.theme-ymir .modal-box,
-body.theme-ymir .sheet-card{
+body.fluid .panel,
+body.fluid .modal-box,
+body.fluid .sheet-card{
   backdrop-filter:blur(20px) saturate(160%);
   -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(18,20,26,0.72);
+  background:var(--glass);
   transition:transform 0.35s cubic-bezier(.16,1,.3,1), box-shadow 0.35s ease;
 }
 
-body.theme-ymir .modal-overlay,
-body.theme-ymir .sheet-overlay,
-body.theme-ymir .celebration-overlay{
+body.fluid .modal-overlay,
+body.fluid .sheet-overlay,
+body.fluid .celebration-overlay{
   backdrop-filter:blur(6px);
   -webkit-backdrop-filter:blur(6px);
 }
 
-body.theme-ymir .modal-box{
+body.fluid .modal-box{
   animation:ymirModalIn 0.4s cubic-bezier(.16,1,.3,1);
 }
 @keyframes ymirModalIn{
@@ -2591,32 +2451,32 @@ body.theme-ymir .modal-box{
   to{ opacity:1; transform:scale(1) translateY(0); }
 }
 
-body.theme-ymir .sheet-card{
+body.fluid .sheet-card{
   animation:sheetUp 0.4s cubic-bezier(.16,1,.3,1);
 }
 
-body.theme-ymir .app-track{
+body.fluid .app-track{
   transition:transform 0.45s cubic-bezier(.16,1,.3,1);
 }
 
-body.theme-ymir .hot-bar{
+body.fluid .hot-bar{
   backdrop-filter:blur(20px) saturate(160%);
   -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(18,20,26,0.75);
+  background:var(--glass);
 }
 
-body.theme-ymir .hot-btn,
-body.theme-ymir .habit-item,
-body.theme-ymir .exercise-row,
-body.theme-ymir .pin-item{
+body.fluid .hot-btn,
+body.fluid .habit-item,
+body.fluid .exercise-row,
+body.fluid .pin-item{
   transition:transform 0.25s cubic-bezier(.16,1,.3,1);
 }
-body.theme-ymir .hot-btn:active{
+body.fluid .hot-btn:active{
   transform:scale(0.9);
 }
 
-body.theme-ymir .week-bar,
-body.theme-ymir .radar-arc{
+body.fluid .week-bar,
+body.fluid .radar-arc{
   transition:height 0.6s cubic-bezier(.16,1,.3,1), stroke-dasharray 0.6s cubic-bezier(.16,1,.3,1);
 }
 
@@ -2702,7 +2562,7 @@ body.theme-ymir .radar-arc{
   flex:0 0 auto;
 }
 .ex-session-btn:active{
-  background:rgba(0,229,199,0.15);
+  background:rgba(var(--glow,0,229,199),0.15);
 }
 
 .session-set-list{
@@ -2748,7 +2608,7 @@ body.theme-ymir .radar-arc{
   background:var(--accent);
   border-color:var(--accent);
   color:#05080a;
-  box-shadow:0 0 8px rgba(0,229,199,0.6);
+  box-shadow:0 0 8px rgba(var(--glow,0,229,199),0.6);
 }
 .session-set-row.done .session-set-info{
   color:var(--accent);
@@ -2762,553 +2622,6 @@ body.theme-ymir .radar-arc{
   cursor:pointer;
   padding:0 2px;
 }
-
-/* ============================================================
-   TEMA OCULTO — SPIDEY (Spider-Tracker)
-   Se activa con triple toque en "PROTOCOLO" (subtítulo de la cabecera).
-   Rojo/azul Spider-Man sobre negro-azulado profundo, patrón de telaraña
-   sutil de fondo, brillo "spidey-sense" en lo activo. Misma mecánica base
-   que Ymir (tarjetas muy redondeadas, transiciones spring, press-scale)
-   pero con identidad visual totalmente distinta.
-   ============================================================ */
-
-body.theme-spidey{
-  --bg: #060a14;
-  --bg-panel: #0f1626;
-  --bg-panel-2: #141d33;
-  --line: rgba(30,95,255,0.18);
-  --accent: #ED1C24;
-  --accent-dim: #7a0e11;
-  --amber: #1E5FFF;
-  --text: #f5f7ff;
-  --text-dim: #6b7a99;
-  --danger: #ffb300;
-  --font-display: 'Anton', 'Chakra Petch', sans-serif;
-  --font-mono: 'Chakra Petch', sans-serif;
-}
-
-/* Telaraña sutil en el fondo, tejida desde la esquina superior con líneas
-   finas — puramente decorativa, muy baja opacidad para no restar lectura */
-body.theme-spidey{
-  background:
-    repeating-conic-gradient(from 0deg at 8% -6%, rgba(237,28,36,0.05) 0deg 2deg, transparent 2deg 15deg),
-    radial-gradient(circle at 8% -6%, rgba(30,95,255,0.14), transparent 55%),
-    var(--bg);
-  letter-spacing:0;
-}
-
-body.theme-spidey .scanlines{ display:none; }
-body.theme-spidey .vignette{ box-shadow: inset 0 0 120px rgba(0,0,0,0.5); }
-
-body.theme-spidey .hud{
-  background:linear-gradient(to bottom, rgba(237,28,36,0.08), transparent);
-}
-
-body.theme-spidey .brand{
-  font-family:var(--font-display);
-  font-weight:400;
-  letter-spacing:1.5px;
-  color:var(--accent);
-  text-shadow:0 0 14px rgba(237,28,36,0.55);
-}
-
-body.theme-spidey .brand-sub{
-  letter-spacing:3px;
-  font-weight:600;
-  color:var(--amber);
-}
-
-body.theme-spidey .radar-cross{ display:none; }
-body.theme-spidey .radar-ring.ring-outer{ opacity:0.15; stroke:var(--amber); }
-body.theme-spidey .radar{
-  filter:drop-shadow(0 0 18px rgba(237,28,36,0.4));
-}
-body.theme-spidey .radar-arc{
-  stroke-width:9;
-  stroke-linecap:round;
-  filter:drop-shadow(0 0 10px rgba(237,28,36,0.85));
-  animation:spideySense 2.4s infinite ease-in-out;
-}
-@keyframes spideySense{
-  0%,100%{ filter:drop-shadow(0 0 8px rgba(237,28,36,0.7)); }
-  50%{ filter:drop-shadow(0 0 16px rgba(237,28,36,1)); }
-}
-body.theme-spidey #radarArc{ stroke:url(#spideyArcGradientMain); }
-body.theme-spidey #dietArc{ stroke:url(#spideyArcGradientDiet); }
-
-body.theme-spidey .radar-pct{
-  font-family:var(--font-display);
-  font-weight:400;
-  font-size:28px;
-}
-
-body.theme-spidey .radar-day,
-body.theme-spidey .diet-kcal-today{
-  color:var(--amber) !important;
-  text-shadow:0 0 10px rgba(30,95,255,0.6);
-  font-weight:700;
-}
-
-body.theme-spidey .bat-icon{
-  color:var(--amber);
-  opacity:0.6;
-}
-
-/* Tarjetas: muy redondeadas, con un filo azul finísimo tipo "traje" */
-body.theme-spidey .panel,
-body.theme-spidey .modal-box,
-body.theme-spidey .sheet-card,
-body.theme-spidey .habit-item label,
-body.theme-spidey .exercise-row,
-body.theme-spidey .log-entry,
-body.theme-spidey .pin-item,
-body.theme-spidey .meal-slot,
-body.theme-spidey .kcal-box,
-body.theme-spidey .week-stat,
-body.theme-spidey .macro-chip,
-body.theme-spidey .nutri-stat,
-body.theme-spidey .pack-item,
-body.theme-spidey .session-set-row,
-body.theme-spidey .celebration-card{
-  background:var(--bg-panel);
-  border:1px solid var(--line);
-  border-radius:20px;
-  box-shadow:0 10px 24px rgba(0,0,0,0.4);
-  transition:transform 0.3s cubic-bezier(.16,1,.3,1), box-shadow 0.3s ease;
-}
-body.theme-spidey .panel{
-  border-radius:24px;
-  padding:20px;
-}
-body.theme-spidey .panel::before{
-  display:none;
-}
-
-body.theme-spidey .field input,
-body.theme-spidey .field select,
-body.theme-spidey .modal-field input,
-body.theme-spidey .modal-input,
-body.theme-spidey #logNote,
-body.theme-spidey .cal-cell{
-  background:var(--bg-panel-2);
-  border:1px solid var(--line);
-  border-radius:12px;
-  color:var(--text);
-}
-body.theme-spidey .cal-cell{ border-radius:8px; }
-
-body.theme-spidey .habit-box{ border-radius:6px; }
-body.theme-spidey .habit-item input:checked + .habit-box{
-  background:var(--accent);
-  box-shadow:0 0 10px rgba(237,28,36,0.7);
-}
-
-body.theme-spidey .water-track-diet span.filled,
-body.theme-spidey .water-track span.filled,
-body.theme-spidey .meal-track span.filled{
-  background:linear-gradient(135deg, var(--accent), var(--amber));
-  box-shadow:0 0 10px rgba(237,28,36,0.5);
-}
-
-/* Botones: forma píldora, degradado rojo->azul, sensación de "lanzar red" */
-body.theme-spidey .btn-ghost,
-body.theme-spidey .backup-btn,
-body.theme-spidey .reset-btn,
-body.theme-spidey .icon-btn,
-body.theme-spidey .ex-btn,
-body.theme-spidey .cal-nav-btn,
-body.theme-spidey .modal-list-btn,
-body.theme-spidey .camera-btn,
-body.theme-spidey .undo-toast-btn,
-body.theme-spidey .ex-session-btn{
-  border-radius:999px;
-  transition:transform 0.2s cubic-bezier(.16,1,.3,1), box-shadow 0.2s ease;
-}
-body.theme-spidey .btn-ghost:active,
-body.theme-spidey .backup-btn:active,
-body.theme-spidey .icon-btn:active,
-body.theme-spidey .ex-btn:active,
-body.theme-spidey .cal-nav-btn:active,
-body.theme-spidey .modal-list-btn:active,
-body.theme-spidey .habit-remove:active,
-body.theme-spidey .pin-remove:active,
-body.theme-spidey .meal-entry-remove:active,
-body.theme-spidey .ex-remove:active{
-  transform:scale(0.96);
-  background:rgba(237,28,36,0.15);
-}
-
-body.theme-spidey #calcKcalBtn,
-body.theme-spidey #saveNoteBtn,
-body.theme-spidey #exportBtn,
-body.theme-spidey .modal-confirm,
-body.theme-spidey .celebration-close,
-body.theme-spidey #sessionAddSetBtn,
-body.theme-spidey #addTrainingPackBtn,
-body.theme-spidey #calcKcalBtn{
-  background:linear-gradient(135deg, #ED1C24, #1E5FFF);
-  color:#fff;
-  font-weight:700;
-  border:none;
-  border-radius:999px;
-  box-shadow:0 8px 20px rgba(237,28,36,0.4);
-}
-body.theme-spidey #calcKcalBtn:active,
-body.theme-spidey #saveNoteBtn:active,
-body.theme-spidey #exportBtn:active,
-body.theme-spidey .modal-confirm:active,
-body.theme-spidey .celebration-close:active{
-  transform:scale(0.96);
-  box-shadow:0 4px 12px rgba(237,28,36,0.35);
-}
-
-body.theme-spidey .streak,
-body.theme-spidey .training-streak strong{
-  border:1px solid rgba(237,28,36,0.4);
-  padding:4px 10px;
-  border-radius:999px;
-  background:rgba(237,28,36,0.1);
-  color:var(--accent);
-}
-
-body.theme-spidey .wip-tag{
-  background:rgba(30,95,255,0.15);
-  border:1px solid rgba(30,95,255,0.5);
-  border-radius:999px;
-  color:var(--amber);
-}
-
-body.theme-spidey .panel-eyebrow{ color:var(--amber); }
-body.theme-spidey .panel-head h2{
-  letter-spacing:0.5px;
-}
-
-body.theme-spidey .kcal-box strong,
-body.theme-spidey .macro-chip strong,
-body.theme-spidey .week-stat strong,
-body.theme-spidey .training-total strong{
-  font-weight:800;
-}
-
-body.theme-spidey .modal-box{ border-radius:22px; }
-body.theme-spidey .sheet-card{ border-radius:24px 24px 0 0; }
-body.theme-spidey .celebration-card{ border-radius:22px; }
-
-body.theme-spidey .hot-bar{
-  background:var(--bg-panel);
-  border-top:1px solid var(--line);
-  box-shadow:0 -4px 20px rgba(237,28,36,0.15);
-}
-body.theme-spidey .hot-btn.active .hot-icon{ color:var(--accent); }
-body.theme-spidey .hot-plus-icon{
-  background:linear-gradient(135deg, #ED1C24, #1E5FFF);
-  box-shadow:0 8px 18px rgba(237,28,36,0.5);
-}
-
-body.theme-spidey .session-set-row.done .session-set-tick{
-  background:var(--accent);
-  border-color:var(--accent);
-  box-shadow:0 0 8px rgba(237,28,36,0.6);
-}
-
-body.theme-spidey .week-bar{
-  box-shadow:0 0 6px rgba(237,28,36,0.5);
-}
-
-/* ============================================================
-   TEMA OCULTO — NOCTURNE (versión CLARA)
-   Se activa con triple toque en "NOCTURNO" (subtítulo de la cabecera).
-   Sobre la misma mecánica de Ymir (tarjetas muy redondeadas, glass-blur,
-   transiciones spring, Plus Jakarta Sans), pero esta vez como tema CLARO:
-   fondo blanco/lavanda muy suave, texto casi negro para contraste, y el
-   degradado rosa→púrpura como firma de color sobre tarjetas de cristal
-   blanco. Pensado como el tema femenino "definitivo": elegante, brillante,
-   sin ser oscuro ni pastel-cute como Batgirl.
-   ============================================================ */
-
-body.theme-nocturne{
-  --bg: #fdfbff;
-  --bg-panel: #ffffff;
-  --bg-panel-2: #f6effc;
-  --line: #ecdcf9;
-  --accent: #ff2e9a;
-  --accent-dim: #ffb3dd;
-  --amber: #9333ea;
-  --text: #1a0f24;
-  --text-dim: #8a7398;
-  --danger: #ff4d6d;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'Plus Jakarta Sans', sans-serif;
-}
-
-body.theme-nocturne{
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(255,46,154,0.10), transparent 55%),
-    radial-gradient(ellipse at 100% 100%, rgba(147,51,234,0.08), transparent 55%),
-    linear-gradient(180deg, #ffffff 0%, #fdf6fd 100%);
-  letter-spacing:0;
-}
-
-body.theme-nocturne .scanlines{ display:none; }
-body.theme-nocturne .vignette{ box-shadow: inset 0 0 90px rgba(255,46,154,0.05); }
-
-body.theme-nocturne .hud{
-  background:none;
-}
-
-body.theme-nocturne .brand{
-  font-weight:800;
-  letter-spacing:1px;
-  background:linear-gradient(120deg, #ff2e9a, #9333ea 65%, #ff2e9a);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-  text-shadow:none;
-}
-
-body.theme-nocturne .brand-sub{
-  letter-spacing:2.5px;
-  font-weight:600;
-  color:var(--amber);
-}
-
-body.theme-nocturne .radar-cross{ display:none; }
-body.theme-nocturne .radar-ring.ring-outer{ opacity:0; }
-body.theme-nocturne .radar{
-  filter:drop-shadow(0 6px 18px rgba(255,46,154,0.25));
-}
-body.theme-nocturne .radar-arc{
-  stroke-width:9;
-  stroke-linecap:round;
-  filter:drop-shadow(0 2px 10px rgba(255,46,154,0.5));
-}
-body.theme-nocturne #radarArc{ stroke:url(#nocturneArcGradientMain); }
-body.theme-nocturne #dietArc{ stroke:url(#nocturneArcGradientDiet); }
-
-body.theme-nocturne .radar-pct{
-  font-weight:800;
-  font-size:26px;
-}
-
-body.theme-nocturne .radar-day,
-body.theme-nocturne .diet-kcal-today{
-  color:var(--amber) !important;
-  text-shadow:none;
-  font-weight:700;
-}
-
-body.theme-nocturne .bat-icon{
-  color:var(--accent);
-  opacity:0.7;
-}
-
-/* Tarjetas: cristal blanco translúcido con un punto de color detrás, en vez
-   del cristal oscuro de Ymir — mismo mecanismo (blur+saturate), tinte claro */
-body.theme-nocturne .panel,
-body.theme-nocturne .modal-box,
-body.theme-nocturne .sheet-card{
-  backdrop-filter:blur(20px) saturate(160%);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(255,255,255,0.75);
-  border:1px solid var(--line);
-  border-radius:20px;
-  box-shadow:0 10px 28px rgba(255,46,154,0.12);
-  transition:transform 0.35s cubic-bezier(.16,1,.3,1), box-shadow 0.35s ease;
-}
-body.theme-nocturne .habit-item label,
-body.theme-nocturne .exercise-row,
-body.theme-nocturne .log-entry,
-body.theme-nocturne .pin-item,
-body.theme-nocturne .meal-slot,
-body.theme-nocturne .kcal-box,
-body.theme-nocturne .week-stat,
-body.theme-nocturne .macro-chip,
-body.theme-nocturne .nutri-stat,
-body.theme-nocturne .pack-item,
-body.theme-nocturne .session-set-row,
-body.theme-nocturne .celebration-card{
-  background:var(--bg-panel);
-  border:1px solid var(--line);
-  border-radius:18px;
-  box-shadow:0 8px 20px rgba(255,46,154,0.1);
-}
-body.theme-nocturne .panel{
-  border-radius:24px;
-  padding:20px;
-}
-body.theme-nocturne .panel::before{ display:none; }
-
-body.theme-nocturne .modal-overlay,
-body.theme-nocturne .sheet-overlay,
-body.theme-nocturne .celebration-overlay{
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
-  background:rgba(30,10,35,0.35);
-}
-
-body.theme-nocturne .field input,
-body.theme-nocturne .field select,
-body.theme-nocturne .modal-field input,
-body.theme-nocturne .modal-input,
-body.theme-nocturne #logNote,
-body.theme-nocturne .cal-cell{
-  background:var(--bg-panel-2);
-  border:1px solid var(--line);
-  border-radius:12px;
-  color:var(--text);
-}
-body.theme-nocturne .cal-cell{ border-radius:8px; }
-
-body.theme-nocturne .habit-box{ border-radius:7px; }
-body.theme-nocturne .habit-item input:checked + .habit-box{
-  background:linear-gradient(135deg, var(--accent), var(--amber));
-  box-shadow:0 3px 10px rgba(255,46,154,0.45);
-}
-
-body.theme-nocturne .water-track-diet span.filled,
-body.theme-nocturne .water-track span.filled,
-body.theme-nocturne .meal-track span.filled{
-  background:linear-gradient(135deg, var(--accent), var(--amber));
-  box-shadow:0 3px 10px rgba(255,46,154,0.4);
-}
-
-/* Botones: píldora con el degradado holográfico rosa->púrpura característico */
-body.theme-nocturne .btn-ghost,
-body.theme-nocturne .backup-btn,
-body.theme-nocturne .reset-btn,
-body.theme-nocturne .icon-btn,
-body.theme-nocturne .ex-btn,
-body.theme-nocturne .cal-nav-btn,
-body.theme-nocturne .modal-list-btn,
-body.theme-nocturne .camera-btn,
-body.theme-nocturne .undo-toast-btn,
-body.theme-nocturne .ex-session-btn{
-  border-radius:999px;
-  transition:transform 0.2s cubic-bezier(.16,1,.3,1), box-shadow 0.2s ease;
-}
-body.theme-nocturne .btn-ghost:active,
-body.theme-nocturne .backup-btn:active,
-body.theme-nocturne .icon-btn:active,
-body.theme-nocturne .ex-btn:active,
-body.theme-nocturne .cal-nav-btn:active,
-body.theme-nocturne .modal-list-btn:active,
-body.theme-nocturne .habit-remove:active,
-body.theme-nocturne .pin-remove:active,
-body.theme-nocturne .meal-entry-remove:active,
-body.theme-nocturne .ex-remove:active{
-  transform:scale(0.96);
-  background:rgba(255,46,154,0.1);
-}
-
-body.theme-nocturne #calcKcalBtn,
-body.theme-nocturne #saveNoteBtn,
-body.theme-nocturne #exportBtn,
-body.theme-nocturne .modal-confirm,
-body.theme-nocturne .celebration-close,
-body.theme-nocturne #sessionAddSetBtn,
-body.theme-nocturne #addTrainingPackBtn{
-  background:linear-gradient(120deg, #ff2e9a, #9333ea);
-  color:#fff;
-  font-weight:700;
-  border:none;
-  border-radius:999px;
-  box-shadow:0 8px 20px rgba(255,46,154,0.35);
-}
-body.theme-nocturne #calcKcalBtn:active,
-body.theme-nocturne #saveNoteBtn:active,
-body.theme-nocturne #exportBtn:active,
-body.theme-nocturne .modal-confirm:active,
-body.theme-nocturne .celebration-close:active{
-  transform:scale(0.96);
-  box-shadow:0 4px 12px rgba(255,46,154,0.3);
-}
-
-body.theme-nocturne .streak,
-body.theme-nocturne .training-streak strong{
-  border:1px solid rgba(255,46,154,0.3);
-  padding:4px 10px;
-  border-radius:999px;
-  background:rgba(255,46,154,0.08);
-  color:var(--accent);
-}
-
-body.theme-nocturne .wip-tag{
-  background:rgba(147,51,234,0.1);
-  border:1px solid rgba(147,51,234,0.35);
-  border-radius:999px;
-  color:var(--amber);
-}
-
-body.theme-nocturne .panel-eyebrow{ color:var(--amber); font-weight:600; }
-body.theme-nocturne .panel-head h2{
-  font-family:var(--font-display);
-  font-weight:700;
-  letter-spacing:0.5px;
-  color:var(--text);
-}
-
-body.theme-nocturne .kcal-box strong,
-body.theme-nocturne .macro-chip strong,
-body.theme-nocturne .week-stat strong,
-body.theme-nocturne .training-total strong,
-body.theme-nocturne .radar-pct,
-body.theme-nocturne .diet-pct{
-  font-weight:800;
-}
-
-body.theme-nocturne .modal-box{
-  border-radius:24px;
-  animation:ymirModalIn 0.35s cubic-bezier(.16,1,.3,1);
-}
-body.theme-nocturne .sheet-card{
-  border-radius:24px 24px 0 0;
-  animation:sheetUp 0.35s cubic-bezier(.16,1,.3,1);
-}
-body.theme-nocturne .celebration-card{ border-radius:22px; }
-
-body.theme-nocturne .app-track{
-  transition:transform 0.4s cubic-bezier(.16,1,.3,1);
-}
-
-body.theme-nocturne .hot-bar{
-  backdrop-filter:blur(20px) saturate(160%);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  background:rgba(255,255,255,0.8);
-  border-top:1px solid var(--line);
-  box-shadow:0 -4px 24px rgba(255,46,154,0.12);
-}
-body.theme-nocturne .hot-icon{ color:var(--text-dim); }
-body.theme-nocturne .hot-btn.active .hot-icon{ color:var(--accent); }
-body.theme-nocturne .hot-btn:active{ transform:scale(0.9); }
-body.theme-nocturne .hot-plus-icon{
-  background:linear-gradient(120deg, #ff2e9a, #9333ea);
-  box-shadow:0 8px 18px rgba(255,46,154,0.4);
-}
-
-body.theme-nocturne .session-set-row.done .session-set-tick{
-  background:linear-gradient(135deg, var(--accent), var(--amber));
-  border-color:var(--accent);
-  box-shadow:0 0 8px rgba(255,46,154,0.5);
-  color:#fff;
-}
-
-body.theme-nocturne .week-bar{
-  background:linear-gradient(180deg, var(--accent), var(--amber));
-  box-shadow:0 0 6px rgba(255,46,154,0.4);
-}
-
-body.theme-nocturne .celebration-day.done i{
-  background:linear-gradient(135deg, var(--accent), var(--amber));
-  border-color:var(--accent);
-  box-shadow:0 0 8px rgba(255,46,154,0.4);
-  color:#fff;
-}
-
-body.theme-nocturne .cal-good{
-  background:rgba(255,46,154,0.12);
-  border-color:var(--accent);
-}
-
 
 /* Triggers ocultos: sin ninguna pista visual (cursor normal, sin hover) */
 .hidden-trigger-word{
@@ -3729,3 +3042,115 @@ body.theme-winter .undo-toast-bar{ background:var(--accent); }
   color:#7cc4ff;
   letter-spacing:2px;
 }
+
+/* Protocol initialization */
+#wp-onboard{position:fixed;inset:0;z-index:10000;overflow:auto;background:radial-gradient(ellipse at 50% 0,#10302e,#05080a 55%);color:#d8f3ee;font-family:var(--font-mono);padding: max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.wp-shell{max-width:480px;margin:auto}.wp-top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;color:var(--accent)}.wp-track{height:3px;background:#16282b;margin:16px 0 30px}.wp-track i{display:block;height:100%;background:var(--accent);box-shadow:0 0 12px var(--accent);transition:width .3s}.wp-shell section{animation:wp-enter .35s ease-out}.wp-shell small{color:var(--accent);letter-spacing:2px}.wp-shell h1,.wp-shell h2{font-family:var(--font-display);font-weight:700;line-height:1.15}.wp-shell h1{font-size:clamp(32px,8vw,48px)}.wp-shell h1 em{font-style:normal;color:var(--accent);text-shadow:0 0 18px rgba(var(--glow,0,229,199),.4)}.wp-shell h2{font-size:30px}.wp-welcome{min-height:45vh;display:flex;flex-direction:column;justify-content:center}.wp-shell p,.wp-shell label{font-size:13px;line-height:1.65}.wp-shell label{display:block;margin:14px 0;color:#a8cfca}.wp-shell input,.wp-shell select{display:block;width:100%;padding:13px;margin-top:6px;border:1px solid #28504c;background:#0b1315;color:#d8f3ee;font:inherit;border-radius:4px;min-height:46px}.wp-shell .wp-note{font-size:11px;color:#91aaa7}.wp-actions{display:flex;gap:10px;margin-top:24px}.wp-actions button,.wp-link{font:inherit;font-size:12px;padding:14px;border:1px solid #07716a;background:transparent;color:var(--accent);cursor:pointer}.wp-actions #wp-next{flex:1;background:var(--accent);color:#05080a;font-weight:bold}.wp-link{display:block;margin:12px auto;border:0;text-decoration:underline}.wp-summary,#wp-guide{padding:16px;border:1px solid #28504c;background:#0b1315;font-size:13px;line-height:1.8}.wp-shell #wp-scan{position:relative;display:grid;place-items:center;margin:20px auto;width:150px;height:150px;border:1px solid #07716a;background:#0b1315;color:var(--accent);border-radius:18px;overflow:hidden;touch-action:none;user-select:none}.wp-shell #wp-scan svg{width:100px;filter:drop-shadow(0 0 8px var(--accent))}#wp-scan i{display:none;position:absolute;left:0;right:0;height:2px;background:#b9fff4;box-shadow:0 0 16px 5px var(--accent)}#wp-scan.scanning i{display:block;animation:wp-scan 1s linear infinite}#wp-hold{display:block;margin:auto;width:150px;accent-color:var(--accent)}#wp-signstatus{text-align:center}#wp-error{color:#ff8585;font-size:12px}#wp-display-name{color:var(--accent);text-align:center}@keyframes wp-scan{from{top:0}to{top:100%}}@keyframes wp-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.wp-shell section,#wp-scan i{animation:none}}
+
+/* Shared geometry, palette and effects */
+body.fluid{--glow:147,105,255;--glass:rgba(19,20,30,.94);--ink:#090614;--accent:#ac8aff;--text-dim:#a2a5b8;--gold:var(--amber);--gold-dim:var(--accent-dim)}
+body.theme-infamous{
+ --bg:#030704;--bg-panel:#0b130e;--bg-panel-2:#101e15;--line:#203e2a;
+ --text:#f1fff4;--text-dim:#9cb7a3;--accent:#69ff76;--accent-dim:#247c41;
+ --amber:#b9ff6c;--glow:73,255,109;--ink:#031208;--glass:rgba(9,18,12,.94)
+}
+body.theme-superior,body.theme-nocturne{
+ --bg:#f4f5f2;--bg-panel:#fff;--bg-panel-2:#edf2fc;--line:#d3ddeb;
+ --text:#102343;--text-dim:#50627e;--accent:#004cfa;--accent-dim:#86adff;
+ --amber:#063dc4;--glow:0,91,255;--ink:white;--glass:rgba(255,255,255,.94);--danger:#bf2647;color-scheme:light
+}
+body.theme-nocturne{
+ --bg:#fcf6fc;--bg-panel-2:#f8edf9;--line:#ebd5eb;--text:#321a40;--text-dim:#755671;
+ --accent:#bc126b;--accent-dim:#ee8bbb;--amber:#8034db;--glow:244,48,145
+}
+body.fluid :is([id^=ymirArcGradient]) stop:first-child{stop-color:var(--accent)}
+body.fluid :is([id^=ymirArcGradient]) stop:last-child{stop-color:var(--amber)}
+body.theme-superior [id^=ymirArcGradient] stop:last-child{stop-color:#00acff}
+body.fluid :is(.panel,.sheet-card,.modal-box){box-shadow:0 10px 28px rgba(0,0,0,.08),0 0 0 1px var(--line);border:0}
+body.fluid .vignette{box-shadow:none}
+body.fluid :is(.brand-e,.brand-y,.hidden-trigger-word),.brand-e,.brand-y,.hidden-trigger-word{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body.fluid :is(.hot-bar,.offline-banner){background:var(--glass);color:var(--text);border-color:var(--line)}
+body.fluid :is(.screen,#screenDiet){background:radial-gradient(ellipse 90% 310px at 50% 0,rgba(var(--glow),.1),transparent),var(--bg)}
+body.fluid .hud,body.fluid #screenDiet .hud{position:relative;isolation:isolate;background:none}
+body.fluid .hud:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;mask-image:linear-gradient(transparent,#000 38%,transparent)}
+body.theme-infamous .hud:before{background:linear-gradient(110deg,transparent 35%,rgba(var(--glow),.09),transparent 65%) 0 0 / 240% 100%,repeating-linear-gradient(120deg,transparent 0 16px,rgba(var(--glow),.07) 16px 17px);animation:flux 8s linear infinite}
+body.theme-superior .hud:before{background:repeating-radial-gradient(ellipse at 50% 52%,transparent 0 18px,rgba(var(--glow),.09) 19px,transparent 20px 34px);animation:tide 7s ease-in-out infinite alternate}
+@keyframes flux{to{background-position:175% 0,0 0}}
+@keyframes tide{from{opacity:.32;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+body.fluid .radar{filter:drop-shadow(0 0 14px rgba(var(--glow),.16))}
+body.fluid .radar-arc{filter:drop-shadow(0 0 5px rgba(var(--glow),.62))}
+body.fluid .hot-btn.active .hot-icon{filter:drop-shadow(0 0 6px rgba(var(--glow),.55))}
+body.fluid .water-track-diet span.filled{box-shadow:0 0 6px rgba(var(--glow),.45)}
+body.fluid #wp-onboard{color:var(--text);background:radial-gradient(ellipse at 50% 0,rgba(var(--glow),.13),transparent 60%),var(--bg)}
+body.fluid .wp-shell :is(input,select,#wp-scan,.wp-summary,#wp-guide){color:var(--text);background:var(--bg-panel);border-color:var(--line);border-radius:16px}
+body.fluid .wp-shell :is(label,.wp-note){color:var(--text-dim)}
+body.fluid .wp-shell #wp-scan{color:var(--accent);border-color:var(--accent)}
+body.fluid .wp-shell #wp-next,body.fluid #applyEstimate{background:var(--accent);color:var(--ink);border:0}
+body.fluid .wp-shell button{border-color:var(--line);border-radius:14px}
+body.fluid .wp-track{background:var(--line)}
+body.fluid .profile-avatar[src="icon.svg"]{filter:grayscale(1)}
+body.fluid #wp-error{color:var(--danger)}
+#wp-summary{white-space:pre-line;overflow-wrap:anywhere}
+#optEnergy{display:flex;align-items:center;gap:12px}
+#wpEnergy{width:21px;height:21px;min-height:0;margin:0;accent-color:var(--accent)}
+#wp-scan{-webkit-touch-callout:none}
+#profileOverlay .sheet-card{padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+#profileOverlay .profile-handle{margin:8px 0;font-size:13px;color:var(--text-dim)}
+#wp-display-name{font:700 22px var(--font-display);margin:0 0 12px;overflow-wrap:anywhere}
+#wp-display-name:empty{display:none}
+#profileOverlay .profile-guest-tag{margin:10px 0 14px}
+#profileOverlay .profile-stats{margin:14px auto 18px}
+.prefs,#walk{padding:14px;margin:10px 0;background:var(--bg-panel-2);border:1px solid var(--line);border-radius:16px;text-align:left;color:var(--text);font-size:13px}
+.prefs summary,.walkTitle{display:flex;gap:8px;align-items:center;font:700 14px var(--font-display);list-style:none;cursor:pointer;min-height:22px}
+.prefs summary::-webkit-details-marker{display:none}
+.prefs summary:after{content:"+";margin-left:auto;color:var(--accent);font:20px/1 monospace}
+.prefs[open] summary:after{content:"−"}
+.prefs[open] summary{margin-bottom:14px}
+.prefs small,#walk small{font:500 11px var(--font-mono);color:var(--text-dim)}
+.prefs .hint{font:400 12px/1.5 var(--font-display);color:var(--text-dim);margin:9px 0}
+.prefs .backup-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.prefs .backup-btn{flex:1;min-height:42px;font-size:11px}
+.prefs .profile-summary-grid>*{background:var(--bg-panel)}
+.walkTitle{justify-content:space-between;cursor:default}
+#walk output{display:block;color:var(--accent);font:700 18px var(--font-display);margin-top:8px}
+#walkMeter{display:block;width:100%;height:7px;accent-color:var(--accent);margin-top:8px}
+.walkRow{display:flex;align-items:end;gap:12px;margin:10px 0 0}
+.walkRow .field{flex:1;min-width:0}
+.walkRow input,.walkRow button{height:42px}
+#walkStatus:not(:empty){display:block;margin-top:8px}
+#nutritionMode,#clearEstimate,#calcKcalBtn{margin-top:10px}
+#clearEstimate{color:var(--text-dim);font-size:11px}
+#mathNote{line-height:1.55}
+#catalog select{width:100%;border:1px solid var(--line);padding:10px;color:var(--text);background:var(--bg-panel);border-radius:10px}
+#exerciseGuideContent{align-items:center;text-align:left}
+#exerciseGuideImg{object-fit:contain;background:#fff;width:92px;height:96px}
+#exerciseGuideDesc{color:var(--text);line-height:1.55;font-size:12px}
+#exerciseGuideContent>div{min-width:0;overflow-wrap:anywhere}
+.motion{flex:none;width:36%;max-width:145px;color:var(--accent);background:var(--bg-panel);border-radius:12px}
+#browsePreview{display:flex;align-items:center;gap:10px;line-height:1.5;margin-top:10px}
+#browsePreview:empty{display:none}
+@media(prefers-reduced-motion:reduce){body.fluid .hud:before,body.fluid .sheet-card,body.fluid .modal-box,#wp-scan.scanning i{animation:none}}
+
+#setPicture{display:flex;align-items:center;gap:14px;color:var(--text);font:600 13px var(--font-display);margin:10px 0}
+#setPicture .motion{width:74px}
+#modalBox{max-height:88dvh;overflow-y:auto}
+#themeNote{position:fixed;z-index:99;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--bg-panel);border-radius:24px;padding:10px 24px;font:700 14px var(--font-display);color:var(--accent);border:1px solid var(--accent-dim);pointer-events:none}
+#mathNote{font-size:11px}
+body.fluid .cal-day.good,body.fluid .cal-day.failed{color:var(--text)}
+body.fluid .hot-plus-icon{color:var(--ink)}
+body.fluid .brand-sub{font-size:11px}
+body.fluid :is(.profile-guest-tag,.hot-label,.profile-stat span){font-size:10px}
+body.fluid #wp-onboard :is(select,input){font-size:16px}
+#wp-scan svg{pointer-events:none}
+#profileOverlay .profile-handle{overflow-wrap:anywhere}
+
+
+/* RC2: guía breve y progreso muscular, sin alterar los temas existentes. */
+#quickGuide{width:min(92vw,460px);max-height:85vh;overflow:auto;background:var(--bg-panel);color:var(--text);border:1px solid var(--accent);border-radius:12px;padding:24px;font-family:var(--font-mono)}#quickGuide::backdrop{background:#000b}#quickGuide small{color:var(--accent);letter-spacing:1px}#quickGuide h2{font-family:var(--font-display);font-size:26px}#quickGuide p{line-height:1.6}#quickGuide progress,.muscleRow progress{width:100%;accent-color:var(--accent)}.quickActions{display:flex;gap:8px;margin:12px 0}.quickActions button{flex:1}.muscleRow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.muscleRow span{color:var(--accent);text-align:right}.muscleRow progress{grid-column:1/-1}#quickGuide button,#quickGuideBtn{min-height:44px}#quickGuide button:focus-visible,#quickGuideBtn:focus-visible,#muscleProtocol summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}@supports(-webkit-touch-callout:none){#wp-onboard input,#wp-onboard select{font-size:16px}}
+/* PFS: theme-aware, non-blocking feedback */
+.pfs-toast{position:fixed;z-index:10000;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--bg-panel);color:var(--text);font:600 13px var(--font-display);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 18%,transparent);pointer-events:none;text-align:center;white-space:nowrap}.pfs-pulse{animation:pfsGlow .6s ease-out}@keyframes pfsGlow{0%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 12px 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}.pfs-option{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:12px}.pfs-option input{accent-color:var(--accent)}#focus-display{font-size:24px;font-variant-numeric:tabular-nums;color:var(--accent)}@media(prefers-reduced-motion:reduce){.pfs-pulse{animation:none}}
+
+/* Local vector icon system */
+.wp-icon{display:inline-block;width:1em;height:1em;min-width:0;max-width:100%;max-height:100%;flex-shrink:0;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.icon-btn .wp-icon,.sheet-close .wp-icon,.profile-avatar-edit .wp-icon,.ex-session-btn .wp-icon,.session-set-tick .wp-icon{width:1em;height:1em;vertical-align:middle}
+.modal-list-btn .wp-icon{margin-inline-end:.4em}.celebration-emoji .wp-icon{width:1em;height:1em}

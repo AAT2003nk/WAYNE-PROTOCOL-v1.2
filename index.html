@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wger.de; connect-src 'self' https://wger.de https://world.openfoodfacts.org; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#05080a">
-<title>WAYNE PROTOCOL v2.3</title>
+<title>WAYNE PROTOCOL 2.4 RC4</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<output id="themeNote" role="status" hidden></output>
 
 <div class="scanlines"></div>
 <div class="vignette"></div>
-<div class="offline-banner" id="offlineBanner" hidden>📡 SIN CONEXIÓN — todo se sigue guardando en este dispositivo con normalidad</div>
+<div class="offline-banner" id="offlineBanner" hidden><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4 4 0 0 1 6 0M12 19h.01"/></svg> SIN CONEXIÓN — todo se sigue guardando en este dispositivo con normalidad</div>
 
 <div class="app-viewport" id="appViewport">
   <div class="app-track" id="appTrack">
@@ -37,14 +40,8 @@
                 <stop offset="0%" stop-color="#8B5CF6"/>
                 <stop offset="100%" stop-color="#06B6D4"/>
               </linearGradient>
-              <linearGradient id="spideyArcGradientDiet" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ED1C24"/>
-                <stop offset="100%" stop-color="#1E5FFF"/>
-              </linearGradient>
-              <linearGradient id="nocturneArcGradientDiet" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FF2E9A"/>
-                <stop offset="100%" stop-color="#9333EA"/>
-              </linearGradient>
+              
+              
             </defs>
             <circle cx="120" cy="120" r="88" class="radar-ring ring-outer"/>
             <path id="dietArc" class="radar-arc diet-arc" d=""></path>
@@ -79,7 +76,7 @@
               <strong id="kcalRemaining">—</strong>
             </div>
           </div>
-          <p class="hint" id="kcalSummaryHint">Configura tu perfil físico más abajo para calcular tu objetivo diario.</p>
+          <p class="hint" id="kcalSummaryHint">Revisa tu estimación en Perfil físico y decide si quieres aplicarla.</p>
 
           <div class="macro-summary" id="macroSummary" hidden>
             <div class="macro-chip">
@@ -162,12 +159,12 @@
             </label>
             <label class="field">
               <span>Altura (cm)</span>
-              <input type="number" id="fHeight" inputmode="numeric" min="120" max="230">
+              <input type="number" id="fHeight" step="0.1" inputmode="decimal" min="120" max="230">
             </label>
             <label class="field">
               <span>Sexo</span>
               <select id="fSex">
-                <option value="m">Hombre</option>
+                <option value="">Sin especificar</option><option value="m">Hombre</option>
                 <option value="f">Mujer</option>
               </select>
             </label>
@@ -183,7 +180,10 @@
             </label>
           </div>
 
-          <button class="btn-ghost full" id="calcKcalBtn">CALCULAR OBJETIVO CALÓRICO</button>
+          <label class="field">Objetivo de nutrición<select id="nutritionMode"><option value="maintain">Mantener peso</option><option value="lose">Perder grasa</option><option value="gain">Ganar masa muscular</option></select></label>
+<p class="hint">Indica tu actividad de todo el día, incluido el trabajo. La intensidad de una sesión no define este nivel.</p>
+<button class="btn-ghost full" id="calcKcalBtn">VER ESTIMACIÓN</button>
+<button class="btn-ghost full" id="clearEstimate">Dejar el diario sin meta calórica</button><p class="hint" id="nutritionStatus" role="status"></p>
 
           <div class="kcal-result" id="kcalResult" hidden>
             <div class="kcal-box">
@@ -198,7 +198,8 @@
               <span class="kcal-label" id="kcalGoalLabel">OBJETIVO DIARIO SUGERIDO</span>
               <strong id="kcalGoalValue">—</strong>
             </div>
-            <p class="kcal-note">Estimación orientativa (fórmula Mifflin-St Jeor, déficit/superávit moderados). Nunca baja de 1600 kcal (hombres) o 1400 kcal (mujeres) como suelo de seguridad. No sustituye el consejo de un profesional de nutrición o medicina.</p>
+            <p class="kcal-note" id="mathNote"></p>
+<button class="btn-ghost full" id="applyEstimate">Aplicar esta estimación</button>
           </div>
 
           <div class="weight-progress" id="weightProgress"></div>
@@ -214,8 +215,8 @@
     <section class="screen screen-main" id="screenMain">
       <header class="hud">
         <div class="hud-top">
-          <span class="brand">W.A.<span id="ymirTrigger" class="brand-y">Y</span>.N.<span id="batgirlTrigger" class="brand-e">E</span></span>
-          <span class="brand-sub"><span id="spideyTrigger" class="hidden-trigger-word">PROTOCOLO</span> <span id="nocturneTrigger" class="hidden-trigger-word">NOCTURNO</span></span>
+          <span class="brand">W.A.<span id="ymirTrigger" class="brand-y">Y</span>.N.<span id="superiorTrigger" class="brand-e">E</span></span>
+          <span class="brand-sub"><span id="infamousTrigger" class="hidden-trigger-word">PROTOCOLO</span> <span id="nocturneTrigger" class="hidden-trigger-word">NOCTURNO</span></span>
         </div>
 
         <div class="radar-wrap">
@@ -225,14 +226,8 @@
                 <stop offset="0%" stop-color="#8B5CF6"/>
                 <stop offset="100%" stop-color="#06B6D4"/>
               </linearGradient>
-              <linearGradient id="spideyArcGradientMain" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ED1C24"/>
-                <stop offset="100%" stop-color="#1E5FFF"/>
-              </linearGradient>
-              <linearGradient id="nocturneArcGradientMain" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FF2E9A"/>
-                <stop offset="100%" stop-color="#9333EA"/>
-              </linearGradient>
+              
+              
             </defs>
             <circle cx="120" cy="120" r="110" class="radar-ring ring-outer"/>
             <circle cx="120" cy="120" r="78" class="radar-ring"/>
@@ -240,13 +235,7 @@
             <line x1="120" y1="10" x2="120" y2="230" class="radar-cross"/>
             <line x1="10" y1="120" x2="230" y2="120" class="radar-cross"/>
             <path id="radarArc" class="radar-arc" d=""></path>
-            <g id="batIcon" class="bat-icon" transform="translate(120,112) scale(0.34) translate(-100,-48)">
-              <polygon points="86,34 80,14 94,30"/>
-              <polygon points="114,34 120,14 106,30"/>
-              <polygon points="100,26 111,34 108,66 100,74 92,66 89,34"/>
-              <polygon points="107,40 165,18 150,40 185,50 158,58 172,74 140,62 122,70 109,58"/>
-              <polygon points="93,40 35,18 50,40 15,50 42,58 28,74 60,62 78,70 91,58"/>
-            </g>
+            <g id="batIcon" class="bat-icon" transform="translate(120,112) scale(0.34) translate(-100,-48)"><path d="M10 19 77 36 90 61 66 48 43 50 52 38Z M190 19 123 36 110 61 134 48 157 50 148 38Z M89 23 100 31 111 23 108 53 100 77 92 53Z"/></g>
             <text x="120" y="128" text-anchor="middle" class="radar-pct" id="radarPct">0%</text>
           </svg>
           <div class="radar-caption">
@@ -270,7 +259,7 @@
 
       <main>
 
-        <p class="swipe-hint swipe-hint-diet">🍽 Desliza o arrastra hacia la izquierda para entrar en Modo Dieta</p>
+        <p class="swipe-hint swipe-hint-diet"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v7m4-7v7M5 7h4m-2 3v11M18 3c-4 3-4 9 0 9v9"/></svg> Desliza o arrastra hacia la izquierda para entrar en Modo Dieta</p>
 
         <!-- PROTOCOLOS DIARIOS -->
         <section class="panel" id="panel-habits">
@@ -279,6 +268,7 @@
             <button class="icon-btn" id="addHabitBtn" title="Añadir protocolo">+</button>
           </div>
           <ul class="checklist" id="habitList"></ul>
+<details class="prefs" id="focus-panel"><summary>Temporizador de concentración</summary><label class="field">Minutos <input id="focus-minutes" type="number" min="1" max="180" value="20" inputmode="numeric"></label><p id="focus-display" role="timer">20:00</p><button class="btn-ghost" id="focus-start">Iniciar</button> <button class="btn-ghost" id="focus-cancel" disabled>Cancelar</button><p class="hint">Mantén la app abierta. Sin recompensa al cancelar.</p></details>
           <p class="hint">Toca × para eliminar un protocolo de tu lista (no borra tu historial).</p>
         </section>
 
@@ -290,7 +280,7 @@
           </div>
 
           <div class="gold-banner" id="goldBanner" hidden>
-            🏆 RACHA DORADA ACTIVA — la semana pasada superaste el 85% al menos 4 días
+            <svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 15v5m-4 1h8"/></svg> RACHA DORADA ACTIVA — la semana pasada superaste el 85% al menos 4 días
           </div>
 
           <div class="week-chart" id="weekChart"></div>
@@ -314,7 +304,14 @@
             <h2>ENTRENAMIENTO <span class="panel-eyebrow">// FORJA FÍSICA</span></h2>
             <button class="icon-btn" id="addExerciseBtn" title="Añadir ejercicio">+</button>
           </div>
-          <div class="training-list" id="trainingList"></div>
+          <form id="walk">
+ <div class="walkTitle"><strong>Pasos de hoy</strong><small>Registro manual</small></div>
+ <output id="wp-step-label" aria-live="polite"></output><progress id="walkMeter" max="1" value="0"></progress>
+ <div class="walkRow"><label class="field">Total de hoy<input required id="wp-today-steps" type="number" inputmode="numeric" min="0" max="100000" step="1"></label>
+ <button class="btn-ghost" id="wp-save-steps">Guardar</button></div>
+ <small id="walkStatus" role="status"></small></form>
+ <div class="training-list" id="trainingList"></div>
+<details class="prefs" id="muscleProtocol"><summary>Muscle Protocol · rangos musculares (beta)</summary><p class="hint">Experiencia registrada, no medición del crecimiento muscular. Descansar no resta XP.</p><div id="muscleRanks"></div><p class="hint" id="muscleUnknown"></p></details>
           <div class="training-total">
             <span>VOLUMEN TOTAL HOY</span>
             <strong id="trainingTotal">0</strong>
@@ -348,9 +345,9 @@
         <!-- BITÁCORA -->
         <section class="panel" id="panel-log">
           <div class="panel-head">
-            <h2>BITÁCORA DE ALFRED <span class="panel-eyebrow">// NOTAS</span></h2>
+            <h2>BITÁCORA PERSONAL <span class="panel-eyebrow">// NOTAS</span></h2>
           </div>
-          <textarea id="logNote" placeholder="Registra tu progreso, amo Bruce..."></textarea>
+          <textarea id="logNote" placeholder="¿Qué has conseguido hoy?"></textarea>
           <div class="log-actions">
             <button class="btn-ghost" id="saveNoteBtn">GUARDAR NOTA</button>
             <span class="save-flag" id="saveFlag"></span>
@@ -359,15 +356,9 @@
         </section>
 
         <footer class="foot">
-          <span>WAYNE ENTERPRISES // USO EXCLUSIVO</span>
+          <span>WAYNE PROTOCOL // REGISTRO LOCAL</span>
           <button class="bat-trigger" id="batTriggerBtn" title=" " aria-label="icono">
-            <svg viewBox="0 0 200 120" class="bat-trigger-icon">
-              <polygon points="86,34 80,14 94,30"/>
-              <polygon points="114,34 120,14 106,30"/>
-              <polygon points="100,26 111,34 108,66 100,74 92,66 89,34"/>
-              <polygon points="107,40 165,18 150,40 185,50 158,58 172,74 140,62 122,70 109,58"/>
-              <polygon points="93,40 35,18 50,40 15,50 42,58 28,74 60,62 78,70 91,58"/>
-            </svg>
+            <svg viewBox="0 0 200 120" class="bat-trigger-icon"><path d="M10 19 77 36 90 61 66 48 43 50 52 38Z M190 19 123 36 110 61 134 48 157 50 148 38Z M89 23 100 31 111 23 108 53 100 77 92 53Z"/></svg>
           </button>
           <button class="reset-btn" id="resetBtn" hidden>REINICIAR PROTOCOLO</button>
         </footer>
@@ -440,7 +431,7 @@
         </div>
         <div class="dk-bar"><div class="dk-bar-fill" id="dkExBar"></div></div>
         <div class="dk-req-actions">
-          <button class="dk-btn dk-btn-primary" id="dkTimerBtn">▶ INICIAR SESIÓN</button>
+          <button class="dk-btn dk-btn-primary" id="dkTimerBtn"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg> INICIAR SESIÓN</button>
           <button class="dk-btn" id="dkAddMinBtn">+ MINUTOS</button>
         </div>
       </div>
@@ -492,17 +483,14 @@
 <!-- PANTALLA DE PERFIL (invitado) -->
 <div class="sheet-overlay" id="profileOverlay" hidden>
   <div class="sheet-card sheet-card-tall">
-    <button class="sheet-close" id="profileCloseBtn">✕</button>
+    <button class="sheet-close" id="profileCloseBtn" aria-label="Cerrar"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="profile-avatar-wrap">
       <img class="profile-avatar" id="profileAvatarImg" src="icon.svg" alt="Avatar">
-      <button class="profile-avatar-edit" id="profileAvatarEditBtn" title="Cambiar foto">📷</button>
+      <button class="profile-avatar-edit" id="profileAvatarEditBtn" title="Cambiar foto"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></button>
       <input type="file" id="profileAvatarInput" accept="image/*" hidden>
     </div>
-    <h3 class="profile-handle" id="profileHandle" title="Toca para cambiar tu @"><span id="profileHandleText">@invitado</span> <span class="profile-handle-edit">✏️</span></h3>
-    <p class="profile-not-verified">No verificado por Google</p>
-    <p class="profile-guest-tag">Cuenta de invitado — todo se guarda solo en este dispositivo</p>
-
-    <div class="profile-stats">
+    <h3 class="profile-handle" id="profileHandle" title="Toca para cambiar tu @"><span id="profileHandleText">@invitado</span> <span class="profile-handle-edit"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L20 8l-4-4L5 15zM14 6l4 4"/></svg></span></h3>
+    <h3 id="wp-display-name"></h3><button class="btn-ghost full" id="quickGuideBtn">GUÍA RÁPIDA · 60 S</button><button class="btn-ghost full" id="wp-edit">EDITAR MI PROTOCOLO</button><p class="profile-guest-tag">Perfil local · Datos en este dispositivo</p><div class="profile-stats">
       <div class="profile-stat">
         <strong id="profileStatDay">1</strong>
         <span>Día</span>
@@ -517,48 +505,45 @@
       </div>
     </div>
 
-    <!-- RESUMEN MENSUAL -->
-    <div class="profile-divider"><span>📈 RESUMEN A LARGO PLAZO</span></div>
-    <p class="hint profile-section-hint">Mira aquí tienes algo detallado a largo plazo para que veas lo bien que vas.</p>
-    <div class="profile-summary-grid" id="profileSummaryGrid"></div>
-
-    <!-- MOTIVACIÓN PERSONAL -->
-    <div class="profile-divider"><span>📌 MOTIVACIÓN PERSONAL</span></div>
+    <details class="prefs" open><summary>Mi progreso</summary>
+<div class="profile-summary-grid" id="profileSummaryGrid"></div></details>
+<details class="prefs"><summary>Motivación personal</summary><!-- MOTIVACIÓN PERSONAL -->
+    
     <div class="panel-head profile-inline-head">
-      <p class="hint" style="margin:0;">Fotos y recuerdos que te recuerdan por qué empezaste.</p>
+      <p class="hint" style="margin:0;">Fotos y recuerdos de tu progreso.</p>
       <button class="icon-btn" id="addPinBtn" title="Añadir pin">+</button>
     </div>
     <div class="pin-grid" id="pinGrid"></div>
     <input type="file" id="pinFileInput" accept="image/*" hidden>
 
-    <!-- AJUSTES -->
-    <div class="profile-divider"><span>🦇 CABALLERO OSCURO</span></div>
-    <p class="hint">Modo hiperenfoque estilo "Winter Arc": tema nuevo, sin distracciones, solo ejercicio y dieta. Mínimo 20 min de ejercicio y comida registrada cada día. Un día fallido y el Arc se reinicia. Puedes salir cuando quieras y tus datos nunca se borran.</p>
-    <button class="btn-ghost full dk-activate-btn" id="dkActivateBtn">ACTIVAR CABALLERO OSCURO</button>
+    </details>
+<details class="prefs"><summary>Caballero Oscuro <small>Winter Arc</small></summary>
+<p class="hint">20 min de ejercicio y meta calórica diaria. Un fallo reinicia la racha.</p>
+<button class="btn-ghost full dk-activate-btn" id="dkActivateBtn">ACTIVAR CABALLERO OSCURO</button>
     <p class="hint" id="dkProfileStatus">Modo inactivo.</p>
 
-    <div class="profile-divider"><span>⚙️ AJUSTES</span></div>
-    <div class="backup-row">
-      <span class="backup-label">COPIA DE SEGURIDAD LOCAL</span>
-      <div class="backup-actions">
+    </details>
+<details class="prefs"><summary>Copias de seguridad</summary>
+<p class="hint">Exporta tus datos antes de cambiar de dispositivo.</p><div class="backup-actions">
         <button class="backup-btn" id="exportBtn" title="Exportar todos tus datos a un archivo">EXPORTAR</button>
         <button class="backup-btn" id="importBtn" title="Restaurar datos desde un archivo">IMPORTAR</button>
-        <button class="backup-btn" id="permissionsBtn" title="Revisar permisos de la app">PERMISOS</button>
+        
       </div>
-    </div>
     <input type="file" id="importFileInput" accept="application/json,.json" hidden>
 
-    <button class="btn-ghost full" id="profileGoogleBtn" style="margin-top:14px;">🔗 Vincular con Google</button>
-    <p class="hint">El botón ya funciona de verdad (Google Identity Services): te pedirá permiso explícito para tu foto y te preguntará claramente si quieres recibir correos. Solo falta que el dueño de esta instancia configure su propio Client ID gratuito de Google — instrucciones en el README.</p>
+</details>
+<details class="prefs"><summary>Feedback y recompensas</summary><label class="pfs-option"><input type="checkbox" id="pfs-sound"> Sonidos de confirmación</label><label class="pfs-option"><input type="checkbox" id="pfs-visual"> Feedback visual</label><label class="pfs-option"><input type="checkbox" id="pfs-xp"> Animación de XP y rangos</label><button class="btn-ghost" id="pfs-preview">Probar feedback</button></details><details class="prefs"><summary>Cuenta y permisos</summary>
+<div class="backup-actions"><button class="backup-btn" id="privacyBtn">PRIVACIDAD Y DATOS</button><button class="backup-btn" id="permissionsBtn" title="Revisar permisos de la app">PERMISOS</button><button class="backup-btn" id="profileGoogleBtn">Google · próximamente</button></div>
+<p class="hint">La vinculación no sincroniza tu historial.</p></details>
   </div>
 </div>
 
 <!-- PANTALLA SOCIAL (roadmap) -->
 <div class="sheet-overlay" id="socialOverlay" hidden>
   <div class="sheet-card">
-    <button class="sheet-close" id="socialCloseBtn">✕</button>
+    <button class="sheet-close" id="socialCloseBtn" aria-label="Cerrar"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="profile-avatar-wrap" style="margin-bottom:6px;">
-      <span style="font-size:44px;">👥</span>
+      <span style="font-size:44px;"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 4a4 4 0 0 1 0 7m2 3a4 4 0 0 1 3 4v3"/></svg></span>
     </div>
     <h3 class="profile-handle">Social — próximamente</h3>
     <p class="profile-guest-tag">Perfiles públicos, fotos, likes y comentarios necesitan un servidor y una base de datos de verdad — algo que una app puramente local como esta todavía no tiene. Está en el roadmap, no es humo: cuando exista backend, se activará aquí mismo.</p>
@@ -580,8 +565,8 @@
 <template id="exerciseItemTpl">
   <div class="exercise-row">
     <span class="ex-name"></span>
-    <span class="ex-pr" hidden>🏆 PR</span>
-    <button class="ex-session-btn" title="Registrar series">▶</button>
+    <span class="ex-pr" hidden><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 15v5m-4 1h8"/></svg> PR</span>
+    <button class="ex-session-btn" title="Registrar series"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg></button>
     <div class="ex-controls">
       <button class="ex-btn minus">−</button>
       <span class="ex-count">0</span>
@@ -622,7 +607,7 @@
   <div class="session-set-row">
     <span class="session-set-num"></span>
     <span class="session-set-info"></span>
-    <button class="session-set-tick">✓</button>
+    <button class="session-set-tick" aria-label="Marcar serie"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button>
     <button class="session-set-remove">×</button>
   </div>
 </template>
@@ -640,7 +625,7 @@
     <div class="meal-slot-head">
       <span class="meal-slot-name"></span>
       <span class="meal-slot-kcal"></span>
-      <button class="icon-btn meal-pack-btn" title="Guardar como pack">💾</button>
+      <button class="icon-btn meal-pack-btn" title="Guardar como pack"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/></svg></button>
       <button class="icon-btn meal-add-btn" title="Añadir alimento">+</button>
     </div>
     <ul class="meal-entry-list"></ul>
@@ -658,7 +643,7 @@
 <!-- CELEBRACIÓN DE RACHA -->
 <div class="celebration-overlay" id="celebrationOverlay" hidden>
   <div class="celebration-card">
-    <div class="celebration-emoji" id="celebrationEmoji">🔥</div>
+    <div class="celebration-emoji" id="celebrationEmoji"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-6 4-8 0 4 2 4 3 5 2-4 1-7 0-10z"/></svg></div>
     <h3 class="celebration-title" id="celebrationTitle">¡Racha activa!</h3>
     <p class="celebration-sub" id="celebrationSub"></p>
     <div class="celebration-week" id="celebrationWeek"></div>
@@ -668,7 +653,7 @@
 
 <!-- LIGHTBOX DE MOTIVACIÓN PERSONAL -->
 <div class="lightbox-overlay" id="lightboxOverlay" hidden>
-  <button class="lightbox-close" id="lightboxCloseBtn">✕</button>
+  <button class="lightbox-close" id="lightboxCloseBtn" aria-label="Cerrar"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <img class="lightbox-img" id="lightboxImg" src="" alt="">
   <div class="lightbox-caption" id="lightboxCaption"></div>
 </div>
@@ -676,26 +661,27 @@
 <!-- SESIÓN DE ENTRENAMIENTO (series / peso / reps) -->
 <div class="sheet-overlay" id="sessionOverlay" hidden>
   <div class="sheet-card sheet-card-tall">
-    <button class="sheet-close" id="sessionCloseBtn">✕</button>
+    <button class="sheet-close" id="sessionCloseBtn" aria-label="Cerrar"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h3 class="profile-handle" id="sessionExerciseName">EJERCICIO</h3>
     <p class="profile-guest-tag" id="sessionVolumeText">0 reps completadas hoy</p>
 
     <div class="exercise-guide" id="exerciseGuide">
-      <div class="exercise-guide-loading" id="exerciseGuideLoading">🔎 Buscando guía del ejercicio...</div>
+      <div class="exercise-guide-loading" id="exerciseGuideLoading"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0"/></svg> Buscando guía del ejercicio...</div>
       <div class="exercise-guide-content" id="exerciseGuideContent" hidden>
         <img class="exercise-guide-img" id="exerciseGuideImg" hidden alt="Guía del ejercicio">
         <div class="exercise-guide-text">
           <strong id="exerciseGuideName"></strong>
           <p id="exerciseGuideDesc"></p>
-          <a id="exerciseGuideLink" href="#" target="_blank" rel="noopener" class="exercise-guide-link" hidden>Ver más en wger.de ↗</a>
+          <a id="exerciseGuideLink" href="#" target="_blank" rel="noopener" class="exercise-guide-link" hidden>Ver más en wger.de <svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M7 6h11v11"/></svg></a>
         </div>
       </div>
       <div class="exercise-guide-empty" id="exerciseGuideEmpty" hidden>
-        Sin guía disponible para este ejercicio. Prueba a escribir el nombre en inglés (ej. "incline dumbbell press") la próxima vez que lo añadas.
-      </div>
+        Sin coincidencia exacta. Prueba otro nombre o consulta la biblioteca. </div>
     </div>
 
-    <div class="session-set-list" id="sessionSetList"></div>
+    <details id="catalog" class="prefs"><summary>Biblioteca de ejercicios</summary>
+<select id="browseMove" aria-label="Consultar ejercicio"></select><div id="browsePreview"></div></details>
+<div class="session-set-list" id="sessionSetList"></div>
 
     <button class="btn-ghost full" id="sessionAddSetBtn" style="margin-top:10px;">+ AÑADIR SERIE</button>
   </div>
@@ -708,13 +694,13 @@
     <div class="scanner-reticle"></div>
   </div>
   <p class="scanner-status" id="scannerStatus">Apunta al código de barras del producto...</p>
-  <button class="scanner-close" id="scannerCloseBtn">✕ CANCELAR</button>
+  <button class="scanner-close" id="scannerCloseBtn"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> CANCELAR</button>
 </div>
 
 <!-- TOAST DE DESHACER -->
 <div class="undo-toast" id="undoToast" hidden>
   <span class="undo-toast-msg" id="undoToastMsg">Elemento eliminado</span>
-  <button class="undo-toast-btn" id="undoToastBtn">↩ DESHACER</button>
+  <button class="undo-toast-btn" id="undoToastBtn"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h12a5 5 0 0 1 5 5v3"/></svg> DESHACER</button>
   <div class="undo-toast-bar" id="undoToastBar"></div>
 </div>
 
@@ -722,7 +708,7 @@
 <div class="modal-overlay" id="modalOverlay" hidden>
   <div class="modal-box" id="modalBox" role="dialog" aria-modal="true">
     <h3 class="modal-title" id="modalTitle"></h3>
-    <p class="modal-message" id="modalMessage"></p>
+    <div id="setPicture" hidden></div><p class="modal-message" id="modalMessage"></p>
     <div class="modal-spinner" id="modalSpinner" hidden></div>
     <div class="modal-list" id="modalList" hidden></div>
     <div class="modal-input-wrap" id="modalInputWrap" hidden>
@@ -736,8 +722,13 @@
   </div>
 </div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js" defer></script>
+<script src="guides.js"></script>
+<script src="icons.js"></script>
 <script src="app.js"></script>
+<script src="onboarding.js"></script>
+<script src="progress.js"></script>
+<script src="feedback.js"></script>
 </body>
 </html>
