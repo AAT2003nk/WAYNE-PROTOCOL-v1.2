@@ -1,10 +1,16 @@
 /* ============================================================
-   WAYNE PROTOCOL 2.4 RC1
+   WAYNE PROTOCOL 2.4 RC10
    Persistencia 100% local (localStorage). Sin backend.
    ============================================================ */
 
 const STORAGE_KEY = 'wayneProtocolData';
 const SCHEMA_VERSION = 4;
+function androidDevice(){
+  const bridge=window.WayneNative;
+  return bridge?.capacitor?.isNativePlatform?.()&&bridge.capacitor.getPlatform?.()==='android'&&bridge.capacitor.isPluginAvailable?.('WayneDevice')?bridge.device:null;
+}
+window.wayneAndroidDevice=androidDevice;
+
 
 const DEFAULT_HABITS = [
   '05:00 AM — DESPERTAR',
@@ -28,13 +34,6 @@ const WATER_STEP_ML = 250;
 const WEEK_SUCCESS_THRESHOLD = 70; // % mínimo por día para contar como "día de éxito"
 const WEEK_SUCCESS_DAYS_NEEDED = 4; // días de éxito necesarios para ganar la racha dorada
 const DAY_LABELS = ['L','M','X','J','V','S','D'];
-
-// Objetivo calórico: ratios moderados y suelos de seguridad por sexo
-// (déficit/superávit sensatos en vez de un recorte fijo agresivo)
-const DEFICIT_RATIO = 0.18;   // ~18% por debajo del mantenimiento
-const SURPLUS_RATIO = 0.12;   // ~12% por encima del mantenimiento
-const MIN_KCAL_MALE = 1600;
-const MIN_KCAL_FEMALE = 1400;
 
 const PIN_MAX_DIMENSION = 640;   // px, lado más largo tras compresión
 const PIN_JPEG_QUALITY = 0.72;
@@ -68,7 +67,7 @@ function freshState(){
     habitDefs: [...DEFAULT_HABITS],
     profile: {
       weight: null, goalWeight: null, age: null, height: null,
-      sex: 'm', activity: '1.55'
+      sex: '', activity: '', energyContext: ''
     },
     weightHistory: [],
     pins: [],
@@ -104,7 +103,7 @@ function loadData(){
     data.habitDefs = Array.from(namesFromDays);
   }
   if(!data.profile){
-    data.profile = { weight: null, goalWeight: null, age: null, height: null, sex: 'm', activity: '1.55' };
+    data.profile = { weight: null, goalWeight: null, age: null, height: null, sex: '', activity: '', energyContext: '' };
   }
   if(!data.weightHistory) data.weightHistory = [];
   if(!data.pins) data.pins = [];
@@ -140,6 +139,7 @@ function loadData(){
     }
   });
 
+  window.wayneEnergy.migrate(data);
   data.version = SCHEMA_VERSION;
   saveData(data);
   return data;
@@ -186,12 +186,6 @@ function ensureToday(data){
 }
 
 let state = loadData();
-// Conservar el cálculo de versiones anteriores como referencia pendiente de revisión.
-if(state.profile.kcalGoal && !state.profile.confirmed){
- state.profile.previousEstimate=state.profile.kcalGoal;
- state.profile.kcalGoal=null;state.profile.kcalGoalLabel=null;
- saveData(state);
-}
 let today = ensureToday(state);
 
 /* ============================================================
@@ -241,7 +235,7 @@ function showModal(opts){
       btn.className = 'modal-list-btn';
       wpIconText(btn,item.label);
       if(item.detail){const detail=document.createElement('span');detail.className='list-btn-kcal';detail.textContent=item.detail;btn.appendChild(detail); }
-      btn.addEventListener('click', () => closeModal(item.value));
+      btn.addEventListener('click', () => { closeModal(item.value); opts.onSelectSync?.(item.value); });
       listEl.appendChild(btn);
     });
   } else if(opts.fields && opts.fields.length){
@@ -596,6 +590,7 @@ function tickClock(){
   // se crea el registro del nuevo día sin perder el anterior.
   const key = todayKey();
   if(today!==state.days[key]){
+    closeWorkoutSession();
     today = ensureToday(state);
     renderAll();
   }
@@ -860,6 +855,11 @@ function renderExercises(){
     const prEl = node.querySelector('.ex-pr');
     prEl.hidden = !(ex.count > 0 && ex.count >= best);
 
+    if(ex.sets?.length){
+      node.querySelector('.plus').disabled=true;
+      node.querySelector('.minus').disabled=true;
+      node.querySelector('.plus').title=node.querySelector('.minus').title='Registra las reps en las series';
+    }
     node.querySelector('.plus').addEventListener('click', () => {
       today.exercises[idx].count += 1;
       checkAndUpdatePR(ex.name, today.exercises[idx].count);
@@ -925,7 +925,7 @@ let sessionExerciseIndex = null;
 
 function recomputeExerciseCountFromSets(idx){
   const ex = today.exercises[idx];
-  if(!ex || !ex.sets || ex.sets.length === 0) return; // sin series: no tocar el contador manual
+  if(!ex || !ex.sets) return;
   const total = ex.sets.filter(s => s.done).reduce((sum, s) => sum + (s.reps || 0), 0);
   ex.count = total;
   checkAndUpdatePR(ex.name, ex.count);
@@ -936,6 +936,8 @@ function openWorkoutSession(idx){
   const ex = today.exercises[idx];
   if(!ex.sets) ex.sets = [];
   document.getElementById('sessionExerciseName').textContent = ex.name;
+  const note=document.getElementById('basicSetNote');
+  note.textContent=typeof ex.basicNote==='string'?ex.basicNote:'';note.hidden=!note.textContent;
   renderSessionSets();
   loadExerciseGuide(ex.name);
   document.getElementById('sessionOverlay').hidden = false;
@@ -976,10 +978,22 @@ function renderSessionSets(){
       row.classList.toggle('done', !!set.done);
       node.querySelector('.session-set-num').textContent = `S${sIdx + 1}`;
       const weightTxt = set.weight ? `${set.weight}kg × ` : '';
-      node.querySelector('.session-set-info').textContent = `${weightTxt}${set.reps} reps`;
-      node.querySelector('.session-set-tick').addEventListener('click', () => {
+      node.querySelector('.session-set-info').textContent = set.planned ? (set.plannedReps ? `Prevista · ${set.plannedReps} reps` : 'Prevista · reps a registrar') : `${weightTxt}${set.reps} reps`;
+      const tick=node.querySelector('.session-set-tick');
+      tick.setAttribute('aria-pressed',String(!!set.done));
+      const refresh=()=>{
+        recomputeExerciseCountFromSets(sessionExerciseIndex);
+        saveData(state);
+        renderSessionSets();renderExercises();updateTrainingTotal();updateTrainingStreak();trainingCalendar.render();renderTrainingWeekChart();
+      };
+      node.querySelector('.session-set-edit').addEventListener('click',async()=>{
+        if(await window.basicEditSet?.(ex,set,false))refresh();
+      });
+      tick.addEventListener('click', async () => {
         const beforeXP=window.muscleXP?.();
-        set.done = !set.done;
+        if(set.planned && !set.done){
+          if(!await window.basicEditSet?.(ex,set,true))return;
+        }else set.done = !set.done;
         recomputeExerciseCountFromSets(sessionExerciseIndex);
         saveData(state);
         renderSessionSets();
@@ -1255,7 +1269,7 @@ function renderWaterDiet(){
 
 function mealSlotTotal(slot){
   const entries = (today.mealLog && today.mealLog[slot]) || [];
-  return entries.reduce((sum, e) => sum + (e.kcal || 0), 0);
+  return window.wayneEnergy.coverage({mealLog:{[slot]:entries}}).total??0;
 }
 
 function mealSlotMacros(slot){
@@ -1271,9 +1285,9 @@ function mealSlotMacros(slot){
 function formatMacros(macros){
   if(!macros) return '';
   const parts = [];
-  if(macros.protein) parts.push(`P ${Math.round(macros.protein)}g`);
-  if(macros.carbs) parts.push(`C ${Math.round(macros.carbs)}g`);
-  if(macros.fat) parts.push(`G ${Math.round(macros.fat)}g`);
+  if(macros.protein != null) parts.push(`P ${Math.round(macros.protein)}g`);
+  if(macros.carbs != null) parts.push(`C ${Math.round(macros.carbs)}g`);
+  if(macros.fat != null) parts.push(`G ${Math.round(macros.fat)}g`);
   return parts.join(' · ');
 }
 
@@ -1288,7 +1302,9 @@ function renderMealSlots(){
     const node = slotTpl.content.cloneNode(true);
     node.querySelector('.meal-slot-name').textContent = slot;
     const total = mealSlotTotal(slot);
-    node.querySelector('.meal-slot-kcal').textContent = total > 0 ? `${total} kcal` : '';
+    const slotEntries=(today.mealLog?.[slot]||[]);
+    const knownKcal=window.wayneEnergy.coverage({mealLog:{[slot]:slotEntries}}).known;
+    node.querySelector('.meal-slot-kcal').textContent = knownKcal?`${Math.round(total*100)/100} kcal${knownKcal<slotEntries.length?' · parcial':''}`:(slotEntries.length?'Sin datos kcal':'');
     node.querySelector('.meal-add-btn').addEventListener('click', () => addMealEntry(slot));
     node.querySelector('.meal-pack-btn').addEventListener('click', () => saveSlotAsPack(slot));
 
@@ -1303,7 +1319,8 @@ function renderMealSlots(){
       entries.forEach(entry => {
         const eNode = entryTpl.content.cloneNode(true);
         eNode.querySelector('.meal-entry-name').textContent = entry.name;
-        eNode.querySelector('.meal-entry-kcal').textContent = entry.kcal ? `${entry.kcal} kcal` : '—';
+        eNode.querySelector('.meal-entry-kcal').textContent = typeof entry.kcal==='number'&&Number.isFinite(entry.kcal)&&entry.kcal>=0&&entry.kcal<=100000 ? `${entry.kcal} kcal` : '—';
+        const source=document.createElement('span'),sourceNames={label:'Etiqueta · ración',openfoodfacts:'Open Food Facts · comprobar envase',manual:'Dato manual',basic:'Dato manual BASIC'};source.className='meal-entry-source';source.textContent=Object.hasOwn(sourceNames,entry.nutritionSource?.type)?sourceNames[entry.nutritionSource.type]:'Origen sin registrar';eNode.querySelector('.meal-entry').appendChild(source);
         const macrosTxt = formatMacros(entry.macros);
         if(macrosTxt){
           const macrosEl = document.createElement('span');
@@ -1346,21 +1363,40 @@ function renderMealSlots(){
    no guarda ni reenvía nada de esto en ningún servidor propio (no existe
    backend). Requiere conexión a internet; si falla, se ofrece modo manual. */
 
+function nutritionValue(raw,max=100000){
+  if(raw==null||String(raw).trim()==='')return null;
+  const n=Number(String(raw).replace(',','.'));
+  return Number.isFinite(n)&&n>=0&&n<=max?n:null;
+}
+const MEAL_NUTRIENT_KEYS=['protein','carbs','fat','sugar','saturated','fiber','salt'];
+function enteredMacros(fields){
+  return Object.fromEntries(MEAL_NUTRIENT_KEYS.map(k=>[k,nutritionValue(fields[k],10000)]));
+}
 function parseFoodProduct(p){
   const n = p.nutriments || {};
   return {
     name: p.product_name,
     brand: p.brands ? p.brands.split(',')[0].trim() : '',
     barcode: p.code || null,
-    kcalPer100g: n['energy-kcal_100g'] ? parseFloat(n['energy-kcal_100g']) : null,
-    kcalPerServing: n['energy-kcal_serving'] ? parseFloat(n['energy-kcal_serving']) : null,
-    proteinPer100g: n['proteins_100g'] ? parseFloat(n['proteins_100g']) : 0,
-    proteinPerServing: n['proteins_serving'] ? parseFloat(n['proteins_serving']) : null,
-    carbsPer100g: n['carbohydrates_100g'] ? parseFloat(n['carbohydrates_100g']) : 0,
-    carbsPerServing: n['carbohydrates_serving'] ? parseFloat(n['carbohydrates_serving']) : null,
-    fatPer100g: n['fat_100g'] ? parseFloat(n['fat_100g']) : 0,
-    fatPerServing: n['fat_serving'] ? parseFloat(n['fat_serving']) : null,
-    servingSize: p.serving_size || null
+    kcalPer100g: nutritionValue(n['energy-kcal_100g']),
+    kcalPerServing: nutritionValue(n['energy-kcal_serving']),
+    proteinPer100g: nutritionValue(n['proteins_100g']),
+    proteinPerServing: nutritionValue(n['proteins_serving']),
+    carbsPer100g: nutritionValue(n['carbohydrates_100g']),
+    carbsPerServing: nutritionValue(n['carbohydrates_serving']),
+    fatPer100g: nutritionValue(n['fat_100g']),
+    fatPerServing: nutritionValue(n['fat_serving']),
+    sugarPer100g: nutritionValue(n['sugars_100g']),
+    sugarPerServing: nutritionValue(n['sugars_serving']),
+    saturatedPer100g: nutritionValue(n['saturated-fat_100g']),
+    saturatedPerServing: nutritionValue(n['saturated-fat_serving']),
+    fiberPer100g: nutritionValue(n['fiber_100g']),
+    fiberPerServing: nutritionValue(n['fiber_serving']),
+    saltPer100g: nutritionValue(n['salt_100g']) ?? (nutritionValue(n['sodium_100g'])!==null?nutritionValue(n['sodium_100g'])*2.5:null),
+    saltPerServing: nutritionValue(n['salt_serving']) ?? (nutritionValue(n['sodium_serving'])!==null?nutritionValue(n['sodium_serving'])*2.5:null),
+    servingSize: p.serving_size || null,
+    servingGrams: p.serving_quantity_unit==='g' ? nutritionValue(p.serving_quantity) : null,
+    servingMl: p.serving_quantity_unit==='ml' ? nutritionValue(p.serving_quantity) : null
   };
 }
 
@@ -1372,14 +1408,15 @@ async function searchFoodApi(query){
   const products = (data.products || []).filter(p =>
     p.product_name &&
     p.nutriments &&
-    (p.nutriments['energy-kcal_100g'] || p.nutriments['energy-kcal_serving'])
+    (nutritionValue(p.nutriments['energy-kcal_100g'])!==null || nutritionValue(p.nutriments['energy-kcal_serving'])!==null)
   );
   return products.slice(0, 5).map(parseFoodProduct);
 }
 
-async function lookupFoodByBarcode(barcode){
+async function lookupFoodByBarcode(barcode,signal){
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`;
-  const res = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+  const res = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal});
+  if(res.status===404)return null;
   if(!res.ok) throw new Error('network');
   const data = await res.json();
   if(data.status !== 1 || !data.product || !data.product.product_name) return null;
@@ -1387,7 +1424,7 @@ async function lookupFoodByBarcode(barcode){
 }
 
 function pushMealEntry(slot, name, kcal, macros){
-  pushMealEntries(slot, [{ name, kcal, macros }]);
+  pushMealEntries(slot, [{ name, kcal, macros, nutritionSource:{type:'manual'} }]);
 }
 
 // Versión "en bloque": añade varios alimentos a la vez a una franja con un
@@ -1401,6 +1438,7 @@ function pushMealEntries(slot, items){
       name: item.name,
       kcal: item.kcal,
       macros: item.macros || null,
+      ...(item.nutritionSource ? {nutritionSource:item.nutritionSource} : {}),
       at: nowStamp()
     });
   });
@@ -1438,7 +1476,7 @@ function renderPacks(){
   state.mealPacks.forEach(pack => {
     const node = tpl.content.cloneNode(true);
     node.querySelector('.pack-item-name').textContent = pack.name;
-    node.querySelector('.pack-item-kcal').textContent = `${packTotalKcal(pack)} kcal`;
+    node.querySelector('.pack-item-kcal').textContent = pack.items.every(it=>it.kcal==null)?'Sin datos kcal':`${Math.round(packTotalKcal(pack)*100)/100} kcal${pack.items.some(it=>it.kcal==null)?' · parcial':''}`;
     node.querySelector('.pack-item-contents').textContent = pack.items.map(it => it.name).join(' · ');
 
     node.querySelector('.pack-add-btn').addEventListener('click', () => addPackToSlot(pack));
@@ -1505,18 +1543,8 @@ async function createMealPackFlow(){
       break; // confirmó vacío = por si acaso, tratamos como fin
     }
 
-    const macros = {
-      protein: parseFloat((fields.protein || '').replace(',', '.')) || 0,
-      carbs: parseFloat((fields.carbs || '').replace(',', '.')) || 0,
-      fat: parseFloat((fields.fat || '').replace(',', '.')) || 0
-    };
-    const hasMacros = macros.protein || macros.carbs || macros.fat;
-
-    items.push({
-      name: fields.name,
-      kcal: fields.kcal ? (parseFloat(fields.kcal.replace(',', '.')) || null) : null,
-      macros: hasMacros ? macros : null
-    });
+    const macros=enteredMacros(fields);
+    items.push({name:fields.name,kcal:nutritionValue(fields.kcal),macros:Object.values(macros).some(v=>v!==null)?macros:null});
 
     const continueChoice = await showModal({
       title: `Pack "${name}" — ${items.length} alimento${items.length===1?'':'s'}`,
@@ -1558,7 +1586,7 @@ async function saveSlotAsPack(slot){
   });
   if(!name) return;
 
-  const items = entries.map(e => ({ name: e.name, kcal: e.kcal, macros: e.macros || null }));
+  const items = entries.map(e => ({ name: e.name, kcal: e.kcal, macros: e.macros || null, ...(e.nutritionSource?{nutritionSource:e.nutritionSource}:{}) }));
   state.mealPacks.push({ id: Date.now().toString(36), name, items });
   saveData(state);
   renderPacks();
@@ -1591,35 +1619,34 @@ async function addMealEntryManual(slot, prefill){
   });
   if(!macroFields) return;
 
-  const kcal = macroFields.kcal ? (parseFloat(macroFields.kcal.replace(',', '.')) || null) : null;
-  const macros = {
-    protein: parseFloat((macroFields.protein || '').replace(',', '.')) || 0,
-    carbs: parseFloat((macroFields.carbs || '').replace(',', '.')) || 0,
-    fat: parseFloat((macroFields.fat || '').replace(',', '.')) || 0
-  };
-  const hasMacros = macros.protein || macros.carbs || macros.fat;
-  pushMealEntry(slot, name, kcal, hasMacros ? macros : null);
+  const kcal=nutritionValue(macroFields.kcal);
+  const macros=enteredMacros(macroFields);
+  pushMealEntry(slot,name,kcal,Object.values(macros).some(v=>v!==null)?macros:null);
 }
 
 async function addMealEntry(slot){
+  let scanPromise=null;
   const mode = await showModal({
     title: `Añadir a ${slot}`,
     message: '¿Cómo quieres registrarlo?',
+    onSelectSync: value=>{if(value==='scan'&&window.WayneCamera)scanPromise=window.WayneCamera.open({autoStart:true});},
     list: [
       { label: '📷 Escanear código de barras', value: 'scan' },
       { label: '🔍 Buscar producto', value: 'search' },
-      { label: '✍️ Añadir manualmente', value: 'manual' }
+      { label: '✍️ Añadir manualmente', value: 'manual' },
+      ...(window.openLabelEntry?[{label:'Calcular desde etiqueta nutricional',value:'label'}]:[])
     ]
   });
   if(!mode) return;
 
+  if(mode === 'label'){await window.openLabelEntry(slot);return;}
   if(mode === 'manual'){
     await addMealEntryManual(slot);
     return;
   }
 
   if(mode === 'scan'){
-    const product = await openBarcodeScanner();
+    const product = await (scanPromise||openBarcodeScanner());
     if(!product) return;
     if(product.manualFallback){
       await addMealEntryManual(slot);
@@ -1671,9 +1698,9 @@ async function addMealEntry(slot){
   }
 
   const listOptions = results.map(r => {
-    const kcalTxt = r.kcalPerServing
+    const kcalTxt = r.kcalPerServing!=null
       ? `${Math.round(r.kcalPerServing)} kcal/ración${r.servingSize ? ' ('+r.servingSize+')' : ''}`
-      : `${Math.round(r.kcalPer100g)} kcal/100g`;
+      : r.kcalPer100g!=null?`${Math.round(r.kcalPer100g)} kcal por 100 (confirma unidad)`:'Sin datos de energía';
     const label = `${r.name}${r.brand ? ' — ' + r.brand : ''}`;
     return { label, detail:kcalTxt, value: r };
   });
@@ -1693,38 +1720,32 @@ async function addMealEntry(slot){
 // Común a "buscar producto" y "escanear código de barras": pide raciones y
 // calcula kcal + macros a partir de los datos de Open Food Facts.
 async function addProductToSlot(slot, picked){
-  const perUnitKcal = picked.kcalPerServing || picked.kcalPer100g;
-  const usingServing = !!picked.kcalPerServing;
-  const unitLabel = usingServing
-    ? `${Math.round(picked.kcalPerServing)} kcal por ración${picked.servingSize ? ' ('+picked.servingSize+')' : ''}`
-    : `${Math.round(picked.kcalPer100g)} kcal por cada 100g`;
-
-  const servingsRaw = await showModal({
-    title: '¿Cuántas raciones?',
-    message: `${picked.name}${picked.brand ? ' — ' + picked.brand : ''} — ${unitLabel}. Escribe cuántas raciones (o "100g") vas a tomar.`,
-    input: true,
-    inputValue: '1',
-    placeholder: 'Ej. 1, 2, 0.5',
-    confirmText: 'AÑADIR'
-  });
-  if(!servingsRaw) return;
-
-  const servings = parseFloat(servingsRaw.replace(',', '.')) || 1;
-  const totalKcal = Math.round(perUnitKcal * servings);
-  const displayName = `${picked.name}${servings !== 1 ? ` ×${servings}` : ''}`;
-
-  const proteinUnit = usingServing ? (picked.proteinPerServing ?? picked.proteinPer100g) : picked.proteinPer100g;
-  const carbsUnit = usingServing ? (picked.carbsPerServing ?? picked.carbsPer100g) : picked.carbsPer100g;
-  const fatUnit = usingServing ? (picked.fatPerServing ?? picked.fatPer100g) : picked.fatPer100g;
-
-  const macros = {
-    protein: Math.round((proteinUnit || 0) * servings * 10) / 10,
-    carbs: Math.round((carbsUnit || 0) * servings * 10) / 10,
-    fat: Math.round((fatUnit || 0) * servings * 10) / 10
-  };
-  const hasMacros = macros.protein || macros.carbs || macros.fat;
-
-  pushMealEntry(slot, displayName, totalKcal, hasMacros ? macros : null);
+  const has100 = picked.kcalPer100g != null || MEAL_NUTRIENT_KEYS.some(k=>picked[k+'Per100g']!=null);
+  const hasServing = picked.kcalPerServing != null || MEAL_NUTRIENT_KEYS.some(k=>picked[k+'PerServing']!=null);
+  const options=[];
+  if(has100)options.push({label:'Gramos (etiqueta por 100 g)',value:'g'},{label:'Mililitros (etiqueta por 100 ml)',value:'ml'});
+  if(hasServing)options.push({label:'Raciones declaradas'+(picked.servingSize?' · '+picked.servingSize:''),value:'portion'});
+  options.push({label:'Introducir los datos de mi etiqueta',value:'manual'});
+  const unit=await showModal({title:picked.name,message:'Open Food Facts · comprueba en el envase que la unidad y los datos sean correctos. No convertimos automáticamente gramos en mililitros.',list:options});
+  if(!unit)return;
+  if(unit==='manual'){await window.openLabelEntry?.(slot);return;}
+  if(!['g','ml','portion'].includes(unit))return;
+  const raw=await showModal({title:'Cantidad consumida',fields:[{key:'amount',label:unit==='portion'?'Raciones':unit==='g'?'Gramos (g)':'Mililitros (ml)',inputmode:'decimal',placeholder:unit==='portion'?'Ej. 0,5':'Ej. 125'}],confirmText:'CALCULAR'});
+  if(!raw)return;
+  const amount=nutritionValue(raw.amount,100000);
+  if(!amount){await showModal({title:'Cantidad no válida',message:'Introduce una cantidad positiva.',hideCancel:true});return;}
+  const suffix=unit==='portion'?'PerServing':'Per100g';
+  const factor=unit==='portion'?amount:amount/100;
+  const values=Object.fromEntries(['kcal',...MEAL_NUTRIENT_KEYS].map(k=>{
+    const ref=picked[k+suffix];
+    return [k,typeof ref==='number'&&Number.isFinite(ref)&&ref>=0?Math.round(ref*factor*1000)/1000:null];
+  }));
+  const {kcal,...macros}=values;
+  const labels={kcal:'Energía (kcal)',protein:'Proteína (g)',carbs:'Hidratos (g)',fat:'Grasas (g)',sugar:'Azúcares (g)',saturated:'Saturadas (g)',fiber:'Fibra (g)',salt:'Sal (g)'};
+  const text=Object.entries(values).map(([k,v])=>labels[k]+': '+(v==null?'—':v)).join('\n');
+  if(!await showModal({title:'Revisar ración real',message:text,confirmText:'REGISTRAR'}))return;
+  pushMealEntries(slot,[{name:picked.name+' · '+amount+' '+(unit==='portion'?'ración(es)':unit),kcal,macros,
+    nutritionSource:{type:'openfoodfacts',unit,quantity:amount,barcode:picked.barcode||null}}]);
 }
 
 /* ---------------- ESCÁNER DE CÓDIGO DE BARRAS (ZXing + Open Food Facts) ----------------
@@ -1734,92 +1755,16 @@ async function addProductToSlot(slot, picked){
    donde la BarcodeDetector nativa no existe). Cero claves, cero servidor. */
 
 async function openBarcodeScanner(){
-  if(typeof ZXing === 'undefined'){
-    await showModal({
-      title: 'Escáner no disponible',
-      message: 'No se ha podido cargar el lector de códigos de barras (revisa tu conexión a internet la primera vez que lo uses) — prueba con "Buscar producto" mientras tanto.',
-      hideCancel: true, confirmText: 'ENTENDIDO'
-    });
-    return null;
-  }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    await showModal({
-      title: 'Sin cámara',
-      message: 'Este dispositivo o navegador no permite acceder a la cámara.',
-      hideCancel: true, confirmText: 'ENTENDIDO'
-    });
-    return null;
-  }
-
-  const overlay = document.getElementById('scannerOverlay');
-  const video = document.getElementById('scannerVideo');
-  const statusEl = document.getElementById('scannerStatus');
-  const closeBtn = document.getElementById('scannerCloseBtn');
-  statusEl.textContent = 'Apunta al código de barras del producto...';
-  overlay.hidden = false;
-
-  const reader = new ZXing.BrowserMultiFormatReader();
-
-  return new Promise((resolve) => {
-    let settled = false;
-
-    function cleanup(){
-      try{ reader.reset(); }catch(err){ /* silencioso */ }
-      overlay.hidden = true;
-      closeBtn.removeEventListener('click', onCancel);
-    }
-
-    function onCancel(){
-      if(settled) return;
-      settled = true;
-      cleanup();
-      resolve(null);
-    }
-    closeBtn.addEventListener('click', onCancel);
-
-    reader.decodeFromVideoDevice(undefined, video, async (result, err) => {
-      if(settled || !result) return;
-      settled = true;
-      const barcode = result.getText();
-      statusEl.textContent = `Código detectado: ${barcode}. Consultando...`;
-
-      let product = null;
-      try{
-        product = await lookupFoodByBarcode(barcode);
-      }catch(e){ /* sin conexión o fallo de red */ }
-
-      cleanup();
-
-      if(!product){
-        const tryManual = await showModal({
-          title: 'Producto no encontrado',
-          message: `El código ${barcode} no está en la base de datos de Open Food Facts, o no se pudo consultar. ¿Quieres añadirlo a mano?`,
-          confirmText: 'AÑADIR MANUAL',
-          cancelText: 'CANCELAR'
-        });
-        resolve(tryManual ? { manualFallback: true } : null);
-        return;
-      }
-      resolve(product);
-    }).catch((err) => {
-      if(settled) return;
-      settled = true;
-      cleanup();
-      showModal({
-        title: 'No se pudo abrir la cámara',
-        message: 'Comprueba que le has dado permiso de cámara a la app (botón "PERMISOS") y que ninguna otra app la esté usando.',
-        hideCancel: true, confirmText: 'ENTENDIDO'
-      });
-      resolve(null);
-    });
-  });
+  if(window.WayneCamera)return window.WayneCamera.open();
+  const manual=await showModal({title:'Escáner no disponible',message:'Recarga la aplicación. Puedes registrar el alimento sin cámara.',confirmText:'AÑADIR MANUAL'});
+  return manual?{manualFallback:true}:null;
 }
 
 /* ---------------- MODO DIETA: RESUMEN KCAL Y ANILLO ---------------- */
 
 function todayKcalConsumed(){
   if(!today.mealLog) return 0;
-  return MEAL_SLOTS.reduce((sum, slot) => sum + mealSlotTotal(slot), 0);
+  return Math.round(MEAL_SLOTS.reduce((sum, slot) => sum + mealSlotTotal(slot), 0)*100)/100;
 }
 
 function todayMacrosConsumed(){
@@ -1834,55 +1779,23 @@ function todayMacrosConsumed(){
 
 function updateKcalSummary(){
   renderDarkKnight();
-  const consumed = todayKcalConsumed();
-  const goal = state.profile && state.profile.kcalGoal ? state.profile.kcalGoal : null;
-
-  const consumedEl = document.getElementById('kcalConsumed');
-  const consumedBigEl = document.getElementById('kcalConsumedBig');
-  const goalMiniEl = document.getElementById('kcalGoalMini');
-  const remainingEl = document.getElementById('kcalRemaining');
-  const remainingBox = document.getElementById('kcalRemainingBox');
-  const hintEl = document.getElementById('kcalSummaryHint');
-  if(!consumedEl) return;
-
-  consumedEl.textContent = `${consumed} kcal`;
-  consumedBigEl.textContent = `${consumed} kcal`;
-
-  if(goal){
-    goalMiniEl.textContent = `${goal} kcal`;
-    const remaining = goal - consumed;
-    remainingEl.textContent = `${remaining >= 0 ? remaining : Math.abs(remaining)} kcal${remaining < 0 ? ' de más' : ''}`;
-    remainingBox.classList.toggle('over-budget', remaining < 0);
-    hintEl.hidden = true;
-  } else {
-    goalMiniEl.textContent = '— kcal';
-    remainingEl.textContent = '—';
-    remainingBox.classList.remove('over-budget');
-    hintEl.hidden = false;
-  }
-
-  const pct = goal ? Math.min(100, Math.round((consumed / goal) * 100)) : 0;
-  const radius = 88;
-  const circumference = 2 * Math.PI * radius;
-  const arc = document.getElementById('dietArc');
-  if(arc){
-    arc.setAttribute('d', describeArcPath(120,120,radius));
-    arc.setAttribute('stroke-dasharray', `${(pct/100) * circumference} ${circumference}`);
-  }
-  const pctEl = document.getElementById('dietPct');
-  if(pctEl) pctEl.textContent = pct + '%';
-
-  const macros = todayMacrosConsumed();
-  const macroBox = document.getElementById('macroSummary');
-  if(macroBox){
-    const hasAnyMacro = macros.protein || macros.carbs || macros.fat;
-    macroBox.hidden = !hasAnyMacro;
-    if(hasAnyMacro){
-      document.getElementById('macroProtein').textContent = `${Math.round(macros.protein)}g`;
-      document.getElementById('macroCarbs').textContent = `${Math.round(macros.carbs)}g`;
-      document.getElementById('macroFat').textContent = `${Math.round(macros.fat)}g`;
-    }
-  }
+  const stats=window.wayneEnergy.coverage(today),{entries,known,total}=stats;
+  const partial=known<entries;
+  const el=id=>document.getElementById(id);
+  const energyText=total===null?'— kcal':total.toLocaleString('es-ES')+' kcal'+(partial?'*':'');
+  if(!el('kcalConsumed'))return;
+  el('kcalConsumed').textContent=energyText;
+  el('kcalConsumedBig').textContent=energyText;
+  el('kcalRecordCount').textContent=String(entries);
+  el('kcalCoverageMini').textContent=entries?known+' / '+entries:'—';
+  el('kcalSummaryHint').textContent=partial?'Resumen parcial: faltan kcal en algunas entradas.':entries?'Suma de los registros anotados, no necesariamente de todo el día.':'Aún no hay registros de comida.';
+  const pct=entries?known/entries*100:0,radius=88,circumference=2*Math.PI*radius;
+  const arc=el('dietArc');
+  if(arc){arc.setAttribute('d',describeArcPath(120,120,radius));arc.setAttribute('stroke-dasharray',((pct/100)*circumference)+' '+circumference);}
+  el('dietPct').textContent=entries?known+'/'+entries:'—';
+  window.refreshBasicMacros?.();
+  window.refreshNutritionLab?.();
+  renderEnergyReview();
 }
 
 /* ---------------- ADHERENCIA: MOTOR GENÉRICO DE CALENDARIO ----------------
@@ -1985,7 +1898,7 @@ function dietDayDetail(day){
   MEAL_SLOTS.forEach(slot => {
     const entries = (day && day.mealLog && day.mealLog[slot]) || [];
     if(entries.length){
-      const txt = entries.map(e => e.name + (e.kcal ? ` (${e.kcal} kcal)` : '')).join(', ');
+      const txt = entries.map(e => e.name + (e.kcal!=null ? ` (${e.kcal} kcal)` : '')).join(', ');
       lines.push(`${slot}: ${txt}`);
     }
   });
@@ -2029,146 +1942,114 @@ const trainingCalendar = createMonthCalendar(
 function renderMonthCalendar(){ dietCalendar.render(); trainingCalendar.render(); }
 function setupMonthCalendar(){ dietCalendar.setup(); trainingCalendar.setup(); }
 
-// Estado reciente de adherencia: cuenta días fallidos consecutivos hacia
-// atrás (sin contar hoy, que aún está en curso). 0 fallos = verde (buena
-// racha), 1 fallo = neutro (aviso suave, sin alarmar por un solo día
-// ajetreado), 2 o más = rojo de alerta.
-function computeDietAdherenceStatus(){
-  let missed = 0;
-  let cursor = new Date();
-  cursor.setDate(cursor.getDate() - 1);
-  let checkedAny = false;
-
-  while(true){
-    const key = localDateKey(cursor);
-    if(key < state.startDate) break;
-    checkedAny = true;
-    const day = state.days[key];
-    if(dayHasDietData(day)) break;
-    missed++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  if(!checkedAny) return 'neutral';
-  if(missed >= 2) return 'alert';
-  if(missed === 0) return 'good';
-  return 'neutral';
-}
-
 function updateDietStatusTheme(){
-  const screen = document.getElementById('screenDiet');
-  if(!screen) return;
-  const status = computeDietAdherenceStatus();
-  screen.classList.remove('status-good', 'status-alert');
-  if(status === 'good') screen.classList.add('status-good');
-  else if(status === 'alert') screen.classList.add('status-alert');
+  // Missing dietary records are missing information, not failure.
+  document.getElementById('screenDiet')?.classList.remove('status-good','status-alert');
 }
 
 /* ---------------- NUTRICIÓN: PERFIL FÍSICO Y KCAL ---------------- */
 
 function renderProfileForm(){
-  document.getElementById('nutritionStatus').textContent=state.profile.previousEstimate&&!state.profile.confirmed?'La estimación anterior está en pausa. Revisa la actividad y el objetivo.':'';
-  document.getElementById('nutritionMode').value=nutritionMode(state.profile);
-  document.getElementById('kcalResult').hidden=true;
-  document.getElementById('clearEstimate').hidden=!state.profile.kcalGoal;
-  const p = state.profile;
-  document.getElementById('fWeight').value = p.weight ?? '';
-  document.getElementById('fGoalWeight').value = p.goalWeight ?? '';
-  document.getElementById('fAge').value = p.age ?? '';
-  document.getElementById('fHeight').value = p.height ?? '';
-  document.getElementById('fSex').value = p.sex ?? 'm';
-  document.getElementById('fActivity').value = p.activity ?? '1.55';
+  const el=id=>document.getElementById(id),p=state.profile;
+  el('nutritionStatus').textContent=p.previousEstimate?'La antigua meta automática se ha archivado. Tu diario conserva todas las comidas.':'';
+  el('nutritionMode').value=nutritionMode(p);
+  el('kcalResult').hidden=true;
+  el('fWeight').value=p.weight??'';
+  el('fGoalWeight').value=p.goalWeight??'';
+  el('fAge').value=p.age??'';
+  el('fHeight').value=p.height??'';
+  el('fSex').value=p.sex??'';
+  el('fActivity').value=window.wayneEnergy.activityKeys.includes(p.activity)?p.activity:'';
+  el('energyContext').value=p.energyContext??'';
+  el('professionalNotes').value=typeof state.professionalNutrition?.notes==='string'?state.professionalNutrition.notes:'';
+  el('professionalReview').value=state.professionalNutrition?.reviewDate||'';
+  el('professionalStatus').textContent=state.professionalNutrition?.savedAt?'Pauta guardada · '+state.professionalNutrition.savedAt:'Solo se guarda en tu dispositivo; no se convierte en un límite de calorías.';
+  renderEnergyReview();
 }
-
 function readProfileForm(){
-  return {
-    weight: parseFloat(document.getElementById('fWeight').value) || null,
-    goalWeight: parseFloat(document.getElementById('fGoalWeight').value) || null,
-    age: parseInt(document.getElementById('fAge').value) || null,
-    height: parseFloat(document.getElementById('fHeight').value) || null,
-    sex: document.getElementById('fSex').value,
-    activity: document.getElementById('fActivity').value
-  };
+  const el=id=>document.getElementById(id);
+  const numeric=id=>String(el(id).value).trim()!==''?Number(el(id).value):null;
+  return {weight:numeric('fWeight'),goalWeight:numeric('fGoalWeight'),age:numeric('fAge'),height:numeric('fHeight'),
+    sex:el('fSex').value,activity:el('fActivity').value,energyContext:el('energyContext').value};
 }
-
+function lastNutritionDays(){
+  return Array.from({length:14},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-13+i);return localDateKey(d);});
+}
+function renderEnergyReview(){
+  const el=id=>document.getElementById(id);
+  const stats=window.wayneEnergy.recent(state,lastNutritionDays());
+  el('energyDays').textContent=stats.days+' / 14';
+  el('energyEntries').textContent=stats.entries?stats.known+' / '+stats.entries:'—';
+  renderWeightProgress();
+}
 function renderWeightProgress(){
-  const el = document.getElementById('weightProgress');
-  const hist = state.weightHistory;
-  if(hist.length < 1 || !state.profile.weight){
-    el.textContent = '';
-    return;
-  }
-  const first = hist[0].weight;
-  const current = state.profile.weight;
-  const diff = (current - first);
-  const sign = diff > 0 ? '+' : '';
-  el.textContent = `Peso inicial registrado: ${first} kg · Variación: ${sign}${diff.toFixed(1)} kg desde el ${hist[0].date}`;
+  const el=document.getElementById('weightProgress');
+  const result=window.wayneEnergy.weightTrend(state.weightHistory,lastNutritionDays());
+  el.textContent=result.difference===null?'Sin suficientes mediciones comparables para una tendencia. No es necesario pesarte a diario.':
+    'Variación entre medianas de ambas semanas: '+(result.difference>0?'+':'')+result.difference.toLocaleString('es-ES')+' kg ('+result.previousCount+' y '+result.currentCount+' días con mediciones).';
 }
-
 function nutritionMode(p){
-  const selected=p.mode || state.protocolSetup?.goal;
+  const selected=p.mode||state.protocolSetup?.goal;
   if(['lose','gain','maintain'].includes(selected))return selected;
   if(p.goalWeight&&p.weight)return p.goalWeight<p.weight?'lose':p.goalWeight>p.weight?'gain':'maintain';
   return 'maintain';
 }
-function nutritionEstimate(p,mode){
-  if(!Number.isInteger(p.age)||p.age<18||p.age>100||!['m','f'].includes(p.sex)
-     ||!(p.weight>=30&&p.weight<=300&&p.height>=120&&p.height<=230)
-     ||!['1.2','1.375','1.55','1.725','1.9'].includes(p.activity))return null;
-  const basal=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);
-  const maintenance=basal*Number(p.activity);
-  const ratio=mode==='lose'?-DEFICIT_RATIO:mode==='gain'?SURPLUS_RATIO:0;
-  const raw=Math.round(maintenance*(1+ratio));
-  const min=p.sex==='m'?MIN_KCAL_MALE:MIN_KCAL_FEMALE;
-  const target=raw>=min?raw:null;
-  const label=mode==='lose'?'Déficit':mode==='gain'?'Superávit':'Mantenimiento';
-  return {basal:Math.round(basal),maintenance:Math.round(maintenance),target,label,
-    detail:`Base × ${p.activity} · ${label} (${Math.round(100*ratio)} %). ${target?'Estimación orientativa, no una prescripción.':'Fuera del intervalo de la calculadora. Consulta a un profesional.'} Solo adultos, salvo embarazo o lactancia.`};
-}
 function trackWeight(weight){
-  if(state.weightHistory.at(-1)?.weight!==weight)state.weightHistory.push({date:todayKey(),weight});
+  if(typeof weight!=='number'||!Number.isFinite(weight)||weight<30||weight>300)return;
+  // One latest measurement per local day; previous daily history remains intact.
+  const key=todayKey();let last=-1;for(let i=state.weightHistory.length-1;i>=0;i--)if(state.weightHistory[i]?.date===key){last=i;break;}
+  if(last>=0){if(state.weightHistory[last].weight!==weight)state.weightHistory.push({date:key,weight});}
+  else state.weightHistory.push({date:key,weight});
+}
+function validProfile(p){
+  const valid=(v,min,max)=>v===null||typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  return valid(p.weight,30,300)&&valid(p.goalWeight,30,300)&&valid(p.age,13,100)&&(p.age===null||Number.isInteger(p.age))&&valid(p.height,120,230)
+    &&['','m','f'].includes(p.sex)&&['',...window.wayneEnergy.activityKeys].includes(p.activity)&&['','standard','review'].includes(p.energyContext);
 }
 function calcAndShowKcal(){
-  const el=id=>document.getElementById(id);
-  const mode=el('nutritionMode').value,p=readProfileForm();
-  const result=nutritionEstimate(p,mode);
+  const el=id=>document.getElementById(id),p=readProfileForm();
   el('kcalResult').hidden=true;
-  if(!result || ![...el('panel-profile').querySelectorAll('input')].every(i=>i.checkValidity())){
-    el('nutritionStatus').textContent='Revisa peso, altura, sexo y edad. Cálculo para adultos de 18 a 100 años.';return;
-  }
-  if(p.goalWeight && ((mode==='lose'&&p.goalWeight>=p.weight)||(mode==='gain'&&p.goalWeight<=p.weight))){
-    el('nutritionStatus').textContent='El peso objetivo no coincide con la opción elegida.';return;
-  }
-  el('nutritionStatus').textContent='Vista previa · Tu diario sigue igual.';
-  el('bmrValue').textContent=result.basal+' kcal';
-  el('tdeeValue').textContent=result.maintenance+' kcal';
-  el('kcalGoalLabel').textContent='PROPUESTA · '+result.label.toUpperCase();
-  el('kcalGoalValue').textContent=result.target?result.target+' kcal':'Sin propuesta';
-  el('mathNote').textContent=result.detail;
+  if(!validProfile(p)){el('nutritionStatus').textContent='Revisa los campos del perfil.';return;}
+  const result=window.wayneEnergy.assess(p);
   el('kcalResult').hidden=false;
-  el('applyEstimate').hidden=!result.target;
-  el('applyEstimate').onclick=()=>{
-    if(!result.target)return;
-    state.profile={...state.profile,...p,mode,kcalGoal:result.target,kcalGoalLabel:result.label,confirmed:true};
-    if(state.protocolSetup)state.protocolSetup.goal=mode;
-    trackWeight(p.weight);saveData(state);renderWeightProgress();updateKcalSummary();
-    el('clearEstimate').hidden=false;el('applyEstimate').hidden=true;
-    el('nutritionStatus').textContent='Objetivo guardado · '+result.target+' kcal/día';
-  };
+  el('energyRestingBox').hidden=result.resting===null;el('energyTotalBox').hidden=result.maintenance===null;
+  el('bmrValue').textContent=result.resting===null?'Sin estimación':'≈ '+result.resting.toLocaleString('es-ES')+' kcal/día';
+  el('tdeeValue').textContent=result.maintenance===null?'Sin estimación':result.maintenance.map(x=>x.toLocaleString('es-ES')).join('–')+' kcal/día';
+  el('mathNote').textContent=result.reason;
+  el('nutritionStatus').textContent='Vista previa · No se modifica el diario.';
 }
-document.getElementById('panel-profile').addEventListener('input',()=>{
-  document.getElementById('kcalResult').hidden=true;
-  document.getElementById('nutritionStatus').textContent='';
-});
-document.getElementById('clearEstimate').onclick=()=>{
- Object.assign(state.profile,{previousEstimate:null,confirmed:false,kcalGoal:null,kcalGoalLabel:null});
- saveData(state);updateKcalSummary();
- document.getElementById('clearEstimate').hidden=true;
- document.getElementById('kcalResult').hidden=true;
- document.getElementById('nutritionStatus').textContent='Diario sin meta calórica.';
+document.getElementById('saveNutritionProfile').onclick=()=>{
+  const el=id=>document.getElementById(id),p=readProfileForm(),mode=el('nutritionMode').value;
+  if(!validProfile(p)||!['maintain','lose','gain'].includes(mode)){el('nutritionStatus').textContent='Revisa los campos del perfil.';return;}
+  state.profile={...state.profile,...p,mode};
+  window.wayneEnergy.migrate(state);
+  if(state.protocolSetup)state.protocolSetup.goal=mode;
+  saveData(state);renderEnergyReview();updateKcalSummary();
+  el('nutritionStatus').textContent='Perfil guardado. El diario no tiene meta calórica automática.';
 };
-
-document.getElementById('calcKcalBtn').addEventListener('click', calcAndShowKcal);
+document.getElementById('logNutritionWeight').onclick=()=>{
+  const p=readProfileForm(),el=id=>document.getElementById(id);
+  if(typeof p.weight!=='number'||!Number.isFinite(p.weight)||p.weight<30||p.weight>300){el('nutritionStatus').textContent='Introduce un peso válido.';return;}
+  state.profile.weight=p.weight;trackWeight(p.weight);saveData(state);renderEnergyReview();el('nutritionStatus').textContent='Medición guardada para hoy.';
+};
+document.getElementById('panel-profile').addEventListener('input',e=>{
+  if(e.target?.closest?.('#professionalNutrition'))return;
+  document.getElementById('kcalResult').hidden=true;
+});
+document.getElementById('calcKcalBtn').addEventListener('click',calcAndShowKcal);
+document.getElementById('saveProfessionalNutrition').onclick=()=>{
+  const el=id=>document.getElementById(id),notes=String(el('professionalNotes').value).trim().slice(0,1600),reviewDate=String(el('professionalReview').value);
+  if(reviewDate&&!/^\d{4}-\d{2}-\d{2}$/.test(reviewDate)){el('professionalStatus').textContent='Revisa la fecha.';return;}
+  state.professionalNutrition={notes,reviewDate,savedAt:todayKey()};saveData(state);
+  el('professionalStatus').textContent='Pauta guardada · '+todayKey();
+};
+document.getElementById('clearProfessionalNutrition').onclick=async()=>{
+  if(!await showModal({title:'Borrar pauta profesional',message:'Solo se eliminarán las notas y la fecha de revisión. Tus comidas y perfil se conservan.',confirmText:'BORRAR',danger:true}))return;
+  delete state.professionalNutrition;saveData(state);
+  document.getElementById('professionalNotes').value='';
+  document.getElementById('professionalReview').value='';
+  document.getElementById('professionalStatus').textContent='Pauta eliminada.';
+};
 
 /* ---------------- MOTIVACIÓN PERSONAL (PINS) ---------------- */
 
@@ -2792,26 +2673,12 @@ function startGoogleLink(){
 /* ============================================================
    CABALLERO OSCURO — modo hiperenfoque ("Winter Arc")
    ------------------------------------------------------------
-   Rutina militar: cada día hay que cumplir DOS cosas, y si un solo día
-   falla, el Arc termina y el contador vuelve a 0.
-     1) Mínimo 20 min de ejercicio (temporizador o minutos a mano).
-     2) Comida registrada y kcal dentro del rango del objetivo
-        (1600 kcal por defecto, ±10%).
-   Se evalúa cada día pasado al abrir la app / al cambiar de día. Romper el
-   Arc NUNCA borra datos: solo reinicia el contador. Salir del modo siempre
-   es posible desde su menú.
-
-   OJO con los const de este bloque: se usan en tiempo de ejecución (render),
-   pero NO dentro de defaultDarkKnightState(), que se llama al cargar el
-   estado (antes de que existan estas constantes). Por eso esa función usa
-   números literales.
+   Modo de enfoque, registro de movimiento o descanso y diario nutricional.
+   No hay cuota calórica ni castigo por superar un objetivo energético.
+   Las marcas históricas y los registros se conservan.
    ============================================================ */
 
-const DK_DEFAULT_KCAL = 1600;
-const DK_MIN_KCAL_TARGET = 1400;   // suelo de seguridad: el modo no permite menos
-const DK_MAX_KCAL_TARGET = 4000;
 const DK_MIN_EXERCISE_MIN = 20;
-const DK_KCAL_TOLERANCE = 0.10;
 const DK_STALE_TIMER_CAP_MIN = 120; // tope de crédito si se olvida parar el temporizador
 
 const DK_QUOTES = [
@@ -2831,7 +2698,7 @@ function defaultDarkKnightState(){
   return {
     enabled: false,
     startDate: null,
-    kcalTarget: 1600,
+    kcalTarget: null,
     minExerciseMin: 20,
     timerStart: null,
     brokenAt: null,
@@ -2859,22 +2726,14 @@ function dayKcalTotal(day){
     sum + ((day.mealLog[slot] || []).reduce((s, e) => s + (e.kcal || 0), 0)), 0);
 }
 
-function dkBand(){
-  const t = state.darkKnight.kcalTarget || DK_DEFAULT_KCAL;
-  return {
-    lo: Math.round(t * (1 - DK_KCAL_TOLERANCE)),
-    hi: Math.round(t * (1 + DK_KCAL_TOLERANCE))
-  };
-}
-
 function dkDayStatus(day){
-  const dk = state.darkKnight;
-  const { lo, hi } = dkBand();
-  const exMin = (day && day.exerciseMin) || 0;
-  const kcal = dayKcalTotal(day);
-  const exerciseOk = exMin >= (dk.minExerciseMin || DK_MIN_EXERCISE_MIN);
-  const foodOk = kcal >= lo && kcal <= hi;
-  return { exMin, kcal, lo, hi, exerciseOk, foodOk, complete: exerciseOk && foodOk };
+  const dk=state.darkKnight;
+  const exMin=(day&&day.exerciseMin)||0;
+  const kcal=dayKcalTotal(day);
+  const rest=day?.dkRest===true;
+  const exerciseOk=rest||exMin>=(dk.minExerciseMin||DK_MIN_EXERCISE_MIN);
+  const foodOk=MEAL_SLOTS.some(slot=>(day?.mealLog?.[slot]||[]).length>0);
+  return {exMin,kcal,exerciseOk,foodOk,complete:exerciseOk&&foodOk,rest};
 }
 
 function dkParseKey(key){
@@ -2923,7 +2782,7 @@ function dkEvaluate(){
     if(!st.complete){
       dk.brokenAt = key;
       dk.brokenInfo = {
-        exMin: st.exMin, kcal: st.kcal, lo: st.lo, hi: st.hi,
+        exMin: st.exMin, kcal: st.kcal,
         exerciseOk: st.exerciseOk, foodOk: st.foodOk
       };
       const achieved = daysBetween(dk.startDate, key);
@@ -3036,7 +2895,7 @@ function dkDescribeBreak(){
   const need = dk.minExerciseMin || DK_MIN_EXERCISE_MIN;
   const lines = [`El ${dkFormatDate(dk.brokenAt).toLowerCase()} no se cumplió el día:`];
   lines.push(`• Ejercicio: ${info.exMin || 0}/${need} min ${info.exerciseOk ? 'cumplido' : 'pendiente'}`);
-  lines.push(`• Comida: ${info.kcal || 0} kcal (rango ${info.lo}–${info.hi}) ${info.foodOk ? 'cumplido' : 'pendiente'}`);
+  lines.push(info.lo!=null?'• Nutrición: resultado de las reglas anteriores del Arc.':'• Diario de comidas: '+(info.foodOk?'registrado':'sin registro'));
   lines.push('');
   lines.push('El contador vuelve a cero. Tus datos siguen intactos; el Arc se reinicia cuando tú decidas.');
   return lines.join('\n');
@@ -3050,10 +2909,11 @@ function dkRenderExercise(){
   const shown = saved + live;
   const need = dk.minExerciseMin || DK_MIN_EXERCISE_MIN;
 
-  dkEl('dkExValue').textContent = `${shown} / ${need} min`;
+  dkEl('dkExValue').textContent = today.dkRest?'Recuperación':`${shown} / ${need} min`;
+  dkEl('dkRestBtn').textContent=today.dkRest?'Quitar recuperación':'Día de recuperación';
   const bar = dkEl('dkExBar');
-  bar.style.width = Math.min(100, (shown / need) * 100) + '%';
-  bar.classList.toggle('ok', shown >= need);
+  bar.style.width = today.dkRest?'100%':Math.min(100, (shown / need) * 100) + '%';
+  bar.classList.toggle('ok', !!today.dkRest||shown >= need);
   bar.classList.toggle('live', !!dk.timerStart);
 
   const btn = dkEl('dkTimerBtn');
@@ -3069,54 +2929,24 @@ function dkRenderExercise(){
 }
 
 function dkRenderFood(){
-  const dk = state.darkKnight;
-  const kcal = dayKcalTotal(today);
-  const { lo, hi } = dkBand();
-  const scale = Math.round(hi * 1.2);
-
-  dkEl('dkFoodValue').textContent = `${kcal} / ${dk.kcalTarget} kcal`;
-  const bar = dkEl('dkFoodBar');
-  bar.style.width = Math.min(100, (kcal / scale) * 100) + '%';
-  bar.classList.toggle('ok', kcal >= lo && kcal <= hi);
-  bar.classList.toggle('over', kcal > hi);
-
-  const band = dkEl('dkFoodBand');
-  band.style.left = (lo / scale * 100) + '%';
-  band.style.width = ((hi - lo) / scale * 100) + '%';
-
-  let sub = `Rango válido del día: ${lo}–${hi} kcal`;
-  if(kcal < lo) sub += ` · faltan ${lo - kcal}`;
-  else if(kcal > hi) sub += ` · te pasas ${kcal - hi}`;
-  else sub += ' · en rango';
-  dkEl('dkFoodSub').textContent = sub;
+  const entries=MEAL_SLOTS.flatMap(slot=>today.mealLog?.[slot]||[]);
+  const complete=entries.length>0;
+  dkEl('dkFoodValue').textContent=complete?entries.length+' registro(s)':'Sin registros';
+  const bar=dkEl('dkFoodBar');
+  bar.style.width=complete?'100%':'0%';
+  bar.classList.toggle('ok',complete);
+  bar.classList.remove('over');
+  dkEl('dkFoodBand').hidden=true;
+  dkEl('dkFoodSub').textContent='Registra lo que comas. Sin límites calóricos para completar el día.';
 }
-
 function dkRenderStatus(){
-  const dk = state.darkKnight;
-  const el = dkEl('dkStatusLine');
-  const need = dk.minExerciseMin || DK_MIN_EXERCISE_MIN;
-  const live = dk.timerStart ? Math.floor((Date.now() - dk.timerStart) / 60000) : 0;
-  const exShown = (today.exerciseMin || 0) + live;
-  const exOk = (today.exerciseMin || 0) >= need; // solo cuenta lo ya guardado
-  const kcal = dayKcalTotal(today);
-  const { lo, hi } = dkBand();
-
-  el.className = 'dk-status';
-  if(exOk && kcal >= lo && kcal <= hi){
-    el.classList.add('ok');
-    wpIconText(el,'✔ DÍA CUMPLIDO');
-    return;
-  }
-  const parts = [];
-  let warn = false;
-  if(!exOk){
-    if(dk.timerStart && exShown >= need) parts.push('termina la sesión para registrar el ejercicio');
-    else parts.push(`${Math.max(0, need - exShown)} min de ejercicio`);
-  }
-  if(kcal < lo) parts.push(`${lo - kcal} kcal por registrar`);
-  if(kcal > hi){ warn = true; parts.push(`te pasas ${kcal - hi} kcal del límite (revisa lo registrado)`); }
-  if(warn) el.classList.add('warn');
-  wpIconText(el,(warn ? '⚠ ' : 'FALTA: ') + parts.join(' · '));
+  const st=dkDayStatus(today),el=dkEl('dkStatusLine');
+  el.className='dk-status';
+  if(st.complete){el.classList.add('ok');wpIconText(el,'✔ DÍA CUMPLIDO');return;}
+  const parts=[];
+  if(!st.exerciseOk)parts.push('actividad o recuperación');
+  if(!st.foodOk)parts.push('registrar comida');
+  wpIconText(el,'PENDIENTE: '+parts.join(' · '));
 }
 
 function dkRenderMeals(){
@@ -3136,7 +2966,7 @@ function dkRenderMeals(){
       name.textContent = entry.name;
       const kcal = document.createElement('span');
       kcal.className = 'dk-meal-kcal';
-      kcal.textContent = entry.kcal ? `${entry.kcal} kcal` : '—';
+      kcal.textContent = entry.kcal != null ? `${entry.kcal} kcal` : '—';
       const x = document.createElement('button');
       x.className = 'dk-meal-x';
       x.textContent = '×';
@@ -3304,18 +3134,8 @@ function dkRemoveMeal(slot, entry){
   );
 }
 
-function dkRulesText(target){
-  const lo = Math.round(target * (1 - DK_KCAL_TOLERANCE));
-  const hi = Math.round(target * (1 + DK_KCAL_TOLERANCE));
-  return [
-    'Rutina militar de hiperenfoque. Cada día debes cumplir DOS cosas:',
-    `• Mínimo ${DK_MIN_EXERCISE_MIN} min de ejercicio`,
-    `• Comida registrada y ${target} kcal (rango ${lo}–${hi})`,
-    '',
-    'Un solo día fallido termina el Arc y el contador vuelve a 0. Sin excusas.',
-    '',
-    'Se oculta todo lo que distrae. Tus datos nunca se borran y puedes salir del modo cuando quieras.'
-  ].join('\n');
+function dkRulesText(){
+  return ['Modo de enfoque. Registra tu movimiento y tus comidas.','• Ejercicio o día de recuperación.','• Diario de comidas, sin límites calóricos.','Los días sin registro no borran tus datos. Descansar y comer según tus necesidades forma parte del progreso.','Puedes salir del modo cuando quieras.'].join('\n');
 }
 
 async function dkChooseStart(){
@@ -3329,68 +3149,12 @@ async function dkChooseStart(){
 }
 
 async function startDarkKnightFlow(){
-  const dk = state.darkKnight;
-  if(dk.enabled){
-    closeSheet('profileOverlay');
-    renderDarkKnight();
-    return;
-  }
-  let target=state.profile.confirmed?state.profile.kcalGoal:null;
-  if(!target||target<DK_MIN_KCAL_TARGET||target>DK_MAX_KCAL_TARGET){
-    const value=await showModal({title:'Objetivo de Winter Arc',message:'Introduce tu objetivo acordado en kcal/día. Este modo es independiente del diario.',fields:[{key:'kcal',label:'Kcal por día',type:'number',inputmode:'numeric'}],confirmText:'CONTINUAR'});
-    if(!value)return;
-    target=Number(value.kcal);
-    if(!Number.isInteger(target)||target<DK_MIN_KCAL_TARGET||target>DK_MAX_KCAL_TARGET){
-      await showModal({title:'Revisa el objetivo',message:`Este modo admite valores entre ${DK_MIN_KCAL_TARGET} y ${DK_MAX_KCAL_TARGET} kcal.`,hideCancel:true});return;
-    }
-  }
-
-  while(true){
-    const choice = await showModal({
-      title: 'Caballero Oscuro',
-      message: dkRulesText(target),
-      list: [
-        { label: 'Empezar HOY', value: 'today' },
-        { label: 'Empezar MAÑANA', value: 'tomorrow' },
-        { label: `Cambiar objetivo de kcal (${target})`, value: 'kcal' }
-      ]
-    });
-    if(!choice) return;
-
-    if(choice === 'kcal'){
-      const fields = await showModal({
-        title: 'Objetivo diario de kcal',
-        message: `Entre ${DK_MIN_KCAL_TARGET} y ${DK_MAX_KCAL_TARGET}. El modo no permite menos de ${DK_MIN_KCAL_TARGET} kcal.`,
-        fields: [{ key:'kcal', label:'Kcal por día', type:'number', inputmode:'numeric', value:String(target) }],
-        confirmText: 'GUARDAR'
-      });
-      if(!fields) continue;
-      const v = parseInt(fields.kcal, 10);
-      if(!(v >= DK_MIN_KCAL_TARGET && v <= DK_MAX_KCAL_TARGET)){
-        await showModal({
-          title: 'Objetivo no válido',
-          message: `Debe estar entre ${DK_MIN_KCAL_TARGET} y ${DK_MAX_KCAL_TARGET} kcal.`,
-          hideCancel: true, confirmText: 'ENTENDIDO'
-        });
-        continue;
-      }
-      target = v;
-      continue;
-    }
-
-    dk.enabled = true;
-    dk.startDate = choice === 'tomorrow' ? dkTomorrowKey() : todayKey();
-    dk.kcalTarget = target;
-    dk.minExerciseMin = DK_MIN_EXERCISE_MIN;
-    dk.timerStart = null;
-    dk.brokenAt = null;
-    dk.brokenInfo = null;
-    saveData(state);
-    closeSheet('profileOverlay');
-    closeSheet('socialOverlay');
-    renderDarkKnight();
-    return;
-  }
+  const dk=state.darkKnight;
+  if(dk.enabled){closeSheet('profileOverlay');renderDarkKnight();return;}
+  const choice=await showModal({title:'Caballero Oscuro',message:dkRulesText(),list:[{label:'Empezar HOY',value:'today'},{label:'Empezar MAÑANA',value:'tomorrow'}]});
+  if(!choice)return;
+  Object.assign(dk,{enabled:true,startDate:choice==='tomorrow'?dkTomorrowKey():todayKey(),kcalTarget:null,minExerciseMin:DK_MIN_EXERCISE_MIN,timerStart:null,brokenAt:null,brokenInfo:null});
+  saveData(state);closeSheet('profileOverlay');closeSheet('socialOverlay');renderDarkKnight();
 }
 
 async function dkRestart(){
@@ -3448,7 +3212,7 @@ async function dkOpenMenu(){
   if(choice === 'rules'){
     await showModal({
       title: 'Reglas del Arc',
-      message: dkRulesText(state.darkKnight.kcalTarget || DK_DEFAULT_KCAL),
+      message: dkRulesText(),
       hideCancel: true, confirmText: 'ENTENDIDO'
     });
   } else if(choice === 'exit'){
@@ -3457,6 +3221,7 @@ async function dkOpenMenu(){
 }
 
 function setupDarkKnight(){
+  dkEl('dkRestBtn').addEventListener('click',()=>{today.dkRest=!today.dkRest;saveData(state);renderDarkKnight();});
   dkEl('dkActivateBtn').addEventListener('click', startDarkKnightFlow);
   dkEl('dkTimerBtn').addEventListener('click', dkToggleTimer);
   dkEl('dkAddMinBtn').addEventListener('click', dkAddMinutes);
@@ -3470,84 +3235,81 @@ function setupDarkKnight(){
 
 /* ---------------- COPIA DE SEGURIDAD (EXPORTAR / IMPORTAR) ---------------- */
 
+const BACKUP_MAX_BYTES=15*1024*1024;
+function makeBackup(){
+  return JSON.stringify({app:'wayne-protocol',exportedAt:new Date().toISOString(),wayneProtocolData:state,wayneProtocolTheme:localStorage.getItem(THEME_KEY)||'default'},null,2);
+}
+function decodeBackup(text){
+  if(typeof text!=='string'||!text.trim()||text.length>BACKUP_MAX_BYTES)throw new Error('Archivo demasiado grande o vacío');
+  if(typeof TextEncoder!=='undefined'&&new TextEncoder().encode(text).length>BACKUP_MAX_BYTES)throw new Error('Archivo demasiado grande');
+  const parsed=JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw new Error('Clave no permitida');return value;});
+  const payload=parsed?.wayneProtocolData??parsed;
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(!obj(payload)||!obj(payload.days)||!Array.isArray(payload.habitDefs)||!payload.habitDefs.every(h=>typeof h==='string')||
+    (payload.profile!=null&&!obj(payload.profile))||
+    ['weightHistory','pins','mealPacks','exercisePacks'].some(k=>payload[k]!=null&&!Array.isArray(payload[k]))||
+    Object.values(payload.days).some(d=>!obj(d)||!Array.isArray(d.exercises)||!obj(d.habits)||
+      (d.mealLog!=null&&(!obj(d.mealLog)||Object.values(d.mealLog).some(list=>!Array.isArray(list))))))throw new Error('Copia no válida');
+  const theme=typeof parsed?.wayneProtocolTheme==='string'?parsed.wayneProtocolTheme:null;
+  return {payload,theme};
+}
+async function restoreBackupText(text){
+  let decoded;
+  try{decoded=decodeBackup(text);}catch{
+    await showModal({title:'Archivo no válido',message:'Selecciona una copia JSON de Wayne Protocol válida (máximo 15 MB). No se ha modificado tu diario.',hideCancel:true});return false;
+  }
+  const ok=await showModal({title:'Restaurar copia de seguridad',message:'Esto sustituirá tus datos locales por los del archivo seleccionado. No se puede deshacer. Exporta una copia antes si quieres conservarlos.',confirmText:'RESTAURAR',danger:true});
+  if(!ok)return false;
+  try{
+    // Do not revoke consent or change theme until the data write succeeds.
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(decoded.payload));
+    localStorage.removeItem('wayneWalkNativeConsentV1');
+    if(decoded.theme)localStorage.setItem(THEME_KEY,decoded.theme);
+  }catch{await showModal({title:'No se pudo restaurar',message:'Revisa el almacenamiento disponible. No se ha completado la restauración.',hideCancel:true});return false;}
+  await showModal({title:'Restaurado',message:'La copia se ha guardado. La app se recargará.',hideCancel:true,confirmText:'ACEPTAR'});
+  location.reload();return true;
+}
 function setupBackup(){
-  document.getElementById('permissionsBtn').addEventListener('click', openPermissionsMenu);
-
-
-  document.getElementById('exportBtn').addEventListener('click', () => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const bundle = {
-      app: 'wayne-protocol',
-      exportedAt: new Date().toISOString(),
-      wayneProtocolData: raw ? JSON.parse(raw) : null,
-      wayneProtocolTheme: localStorage.getItem(THEME_KEY) || 'default'
-    };
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const stamp = todayKey();
-    a.href = url;
-    a.download = `wayne-protocol-backup-${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  });
-
-  document.getElementById('importBtn').addEventListener('click', () => {
-    document.getElementById('importFileInput').click();
-  });
-
-  document.getElementById('importFileInput').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if(!file){ return; }
-
+  document.getElementById('permissionsBtn').addEventListener('click',openPermissionsMenu);
+  let busy=false;
+  async function fileError(message){await showModal({title:'Copia de seguridad',message,hideCancel:true});}
+  document.getElementById('exportBtn').addEventListener('click',async()=>{
+    if(busy)return;
+    const native=androidDevice(),name='wayne-protocol-backup-'+todayKey()+'.json';
+    busy=true;
     try{
-      if(file.size>15*1024*1024)throw Error('Archivo demasiado grande');
-      const text = await file.text();
-      const parsed = JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw Error('Clave no permitida');return value;});
-      const payload = parsed.wayneProtocolData ? parsed.wayneProtocolData : parsed;
-
-      if(!payload || typeof payload !== 'object' || !payload.days || typeof payload.days!=='object' || Array.isArray(payload.days) || !Array.isArray(payload.habitDefs) || !payload.habitDefs.every(h=>typeof h==='string') || Object.values(payload.days).some(d=>!d||typeof d!=='object'||!Array.isArray(d.exercises)||!d.habits)){
-        await showModal({
-          title: 'Archivo no válido',
-          message: 'Este archivo no parece ser una copia de seguridad del Wayne Protocol.',
-          hideCancel: true,
-          confirmText: 'ENTENDIDO'
-        });
-        e.target.value = '';
-        return;
+      const json=makeBackup();
+      if(native){
+        const result=await native.exportBackup({json,name});
+        if(result?.status==='saved')await showModal({title:'Copia guardada',message:'El archivo se ha guardado en la ubicación que elegiste. Contiene información personal: protégelo.',hideCancel:true});
+        else if(result?.status!=='cancelled')throw new Error('No guardado');
+      }else{
+        const blob=new Blob([json],{type:'application/json'});
+        if(blob.size>BACKUP_MAX_BYTES)throw new Error('Copia demasiado grande');
+        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;
+        document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
       }
-
-      const ok = await showModal({
-        title: '⚠ Restaurar copia de seguridad',
-        message: 'Esto SUSTITUIRÁ todos tus datos actuales (hábitos, entrenamiento, pins, bitácora, dieta...) por los del archivo importado. No se puede deshacer.',
-        confirmText: 'RESTAURAR',
-        danger: true
-      });
-      if(!ok){ e.target.value = ''; return; }
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      if(parsed.wayneProtocolTheme){
-        localStorage.setItem(THEME_KEY, parsed.wayneProtocolTheme);
-      }
-
-      await showModal({
-        title: 'Restaurado',
-        message: 'Tus datos se han restaurado correctamente. La app se recargará ahora.',
-        hideCancel: true,
-        confirmText: 'ACEPTAR'
-      });
-      location.reload();
-    }catch(err){
-      await showModal({
-        title: 'No se pudo leer el archivo',
-        message: 'Comprueba que el archivo no esté dañado y que sea un .json exportado desde esta misma app.',
-        hideCancel: true,
-        confirmText: 'ENTENDIDO'
-      });
-    }
-    e.target.value = '';
+    }catch{await fileError('No se pudo guardar la copia. Revisa el espacio disponible o el tamaño (máximo 15 MB).');}
+    finally{busy=false;}
+  });
+  document.getElementById('importBtn').addEventListener('click',async()=>{
+    if(busy)return;
+    const native=androidDevice();
+    if(!native){document.getElementById('importFileInput').click();return;}
+    busy=true;
+    try{
+      const result=await native.importBackup();
+      if(result?.status==='selected')await restoreBackupText(result.json);
+      else if(result?.status!=='cancelled')throw new Error('No seleccionado');
+    }catch{await fileError('No se pudo abrir la copia. El diario no se ha sustituido.');}
+    finally{busy=false;}
+  });
+  document.getElementById('importFileInput').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file||busy)return;
+    busy=true;
+    try{if(file.size>BACKUP_MAX_BYTES)throw new Error('Copia demasiado grande');await restoreBackupText(await file.text());}
+    catch{await fileError('No se pudo leer este archivo JSON.');}
+    finally{busy=false;e.target.value='';}
   });
 }
 
@@ -3557,7 +3319,31 @@ function setupBackup(){
    permiso especial, el navegador lo gestiona solo. Por honestidad se lo
    explicamos así al usuario en vez de simular un permiso que no existe. */
 
+const ANDROID_REMINDER_PREF='wayneAndroidReminders';
+async function nativeNotificationMenu(native){
+  let permission='unknown';
+  try{permission=(await native.notificationStatus()).status;}catch{}
+  const enabled=localStorage.getItem(ANDROID_REMINDER_PREF)==='1';
+  const choice=await showModal({title:'Notificaciones de Android',message:'Avisos opcionales mientras utilizas o vuelves a la app. Sin alarmas exactas ni programación en segundo plano. '+(enabled&&permission==='granted'?'Están activadas.':'No están activadas.'),list:[
+    {label:'Activar recordatorios',value:'enable'},
+    {label:'Probar notificación',value:'test'},
+    {label:'Desactivar recordatorios',value:'disable'},
+    {label:'Abrir ajustes de Android',value:'settings'}
+  ]});
+  if(choice==='disable'){localStorage.removeItem(ANDROID_REMINDER_PREF);return;}
+  if(choice==='settings'){await native.openAppSettings();return;}
+  if(choice!=='enable'&&choice!=='test')return;
+  try{
+    const result=await native.requestNotifications();
+    if(result?.status!=='granted'){
+      await showModal({title:'Permiso no concedido',message:'Puedes permitir las notificaciones de Wayne Protocol desde los ajustes de Android y volver a intentarlo.',hideCancel:true});return;
+    }
+    if(choice==='enable'){localStorage.setItem(ANDROID_REMINDER_PREF,'1');await showModal({title:'Recordatorios activados',message:'Se comprobarán cuando abras o uses la app. Puedes desactivarlos aquí.',hideCancel:true});}
+    else{const test=await native.showReminder();if(test?.status!=='sent')throw new Error('Sin aviso');}
+  }catch{await showModal({title:'Notificaciones no disponibles',message:'Revisa los permisos del sistema.',hideCancel:true});}
+}
 async function requestNotificationPermission(explain){
+  const native=androidDevice();if(native){if(explain)await nativeNotificationMenu(native);return;}
   if(!('Notification' in window)){
     if(explain){
       await showModal({
@@ -3623,33 +3409,14 @@ async function requestNotificationPermission(explain){
 }
 
 async function requestCameraPermission(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    return;
-  }
-  await showModal({
-    title: '📷 Cámara',
-    message: 'Para escanear códigos de barras de productos hace falta tu cámara. ¿Damos el permiso ya?',
-    confirmText: 'PERMITIR',
-    cancelText: 'AHORA NO',
-    onConfirmSync: () => {
-      navigator.mediaDevices.getUserMedia({ video: true }).then((stream) => {
-        stream.getTracks().forEach(t => t.stop());
-        showModal({
-          title: '📷 Cámara lista',
-          message: 'Permiso concedido. Ya puedes usar "Escanear código de barras" en el registro de comidas.',
-          hideCancel: true, confirmText: 'GENIAL'
-        });
-      }).catch(() => {
-        // el usuario denegó o no hay cámara disponible; no insistimos
-      });
-    }
-  });
+  if(window.WayneCamera)return window.WayneCamera.open({test:true});
+  await showModal({title:'Cámara no disponible',message:'Recarga la aplicación para actualizar el diagnóstico.',hideCancel:true});
 }
 
 async function explainGalleryAccess(){
   await showModal({
     title: '🖼️ Galería',
-    message: 'En un navegador web no existe un permiso de "galería" aparte: al pulsar "+" en Motivación Personal, el propio sistema te enseña tu carpeta de fotos sin pedir nada extra. Aquí no hay nada que activar.',
+    message: androidDevice()?'Android abre su selector de fotos cuando eliges una imagen. Wayne Protocol no solicita acceso general a tus archivos.':'En un navegador web no existe un permiso de "galería" aparte: al pulsar "+" en Motivación Personal, el propio sistema te enseña tu carpeta de fotos sin pedir nada extra. Aquí no hay nada que activar.',
     hideCancel: true, confirmText: 'ENTENDIDO'
   });
 }
@@ -3663,19 +3430,23 @@ async function runOnboarding(){
 }
 
 async function openPermissionsMenu(){
+  const cameraState=await window.WayneCamera?.permissionState()||'unknown';
+  const cameraDetail=({granted:'Permitida · comprobar',denied:'Bloqueada · recuperar',prompt:'Pendiente de permiso',unknown:'Comprobar acceso',unavailable:'No disponible'})[cameraState]||'Comprobar acceso';
   const choice = await showModal({
     title: 'Permisos de la app',
     message: '¿Qué quieres revisar?',
     list: [
       { label: '🔔 Notificaciones', value: 'notif' },
-      { label: '📷 Cámara', value: 'camera' },
-      { label: '🖼️ Galería (info)', value: 'gallery' }
+      { label: '📷 Cámara', detail:cameraDetail, value: 'camera' },
+      { label: '🖼️ Galería (info)', value: 'gallery' },
+      ...(androidDevice()?[{label:'Ajustes de la aplicación',value:'settings'}]:[])
     ]
   });
   if(!choice) return;
   if(choice === 'notif') await requestNotificationPermission(true);
   else if(choice === 'camera') await requestCameraPermission();
   else if(choice === 'gallery') await explainGalleryAccess();
+  else if(choice==='settings')await androidDevice()?.openAppSettings();
 }
 
 // Best-effort: la Periodic Background Sync API solo existe en Chrome/Android
@@ -3739,8 +3510,11 @@ async function fireReminderNotification(title, body){
   }
 }
 
+let nativeReminderBusy=false;
 async function maybeSendReminder(){
-  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const native=androidDevice();
+  if(native){if(nativeReminderBusy||document.hidden||localStorage.getItem(ANDROID_REMINDER_PREF)!=='1')return;}
+  else if(!('Notification' in window) || Notification.permission !== 'granted') return;
 
   const slot = currentReminderSlot();
   if(!slot) return;
@@ -3758,8 +3532,10 @@ async function maybeSendReminder(){
   }
 
   const { title, body } = pickRandomNotification();
-  const sent = await fireReminderNotification(title, body);
-  if(sent) localStorage.setItem(flagKey, '1');
+  let sent=false;
+  if(native){nativeReminderBusy=true;try{sent=(await native.showReminder()).status==='sent';}catch{}finally{nativeReminderBusy=false;}}
+  else sent=await fireReminderNotification(title,body);
+  if(sent)localStorage.setItem(flagKey,'1');
 }
 
 /* ---------------- INDICADOR DE CONEXIÓN (offline-first) ----------------
@@ -3914,7 +3690,7 @@ setupHiddenThemeTrigger('infamousTrigger', 'infamous');
 setupHiddenThemeTrigger('nocturneTrigger', 'nocturne');
 
 /* ---------------- SERVICE WORKER (PWA offline) ---------------- */
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {
       /* silencioso: si falla el registro, la app sigue funcionando online */

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'wayne-protocol-v21-rc4';
+const CACHE_NAME = 'wayne-protocol-v24-rc10';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
-  './icons.js', './app.js', './guides.js',
-  './onboarding.js', './progress.js', './feedback.js',
+  './icons.js', './energy.js', './app.js', './guides.js',
+  './onboarding.js', './basic.js', './nutrition.js', './scanner.js', './progress.js', './feedback.js', './walk.js', './native-shell.js',
   './manifest.json',
   './icon.svg', './apple-touch-icon.png'
 ];
@@ -40,16 +40,20 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin||!CORE_ASSETS.some(a=>new URL(a,self.registration.scope).href===event.request.url))return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((response) => {
-        if(response.ok){const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));}
-        return response;
-      }).catch(() => cached);
-    })
-  );
+  const url=event.request.url;
+  const core=CORE_ASSETS.some(a=>new URL(a,self.registration.scope).href===url);
+  const dependency=EXTERNAL_ASSETS.includes(url);
+  if(event.request.method!=='GET'||(!core&&!dependency))return;
+  event.respondWith(caches.open(CACHE_NAME).then(async(cache)=>{
+    const cached=await cache.match(event.request);
+    if(cached)return cached;
+    try{
+      const response=await fetch(event.request);
+      if(response.ok){try{await cache.put(event.request,response.clone());}catch{}}
+      return response;
+    }catch{return Response.error();}
+  }));
+
 });
 
 /* ============================================================

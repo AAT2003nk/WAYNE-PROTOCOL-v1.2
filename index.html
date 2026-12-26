@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wger.de; connect-src 'self' https://wger.de https://world.openfoodfacts.org; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#05080a">
-<title>WAYNE PROTOCOL 2.4 RC4</title>
+<title>WAYNE PROTOCOL 2.4 RC10</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,12 +45,12 @@
             </defs>
             <circle cx="120" cy="120" r="88" class="radar-ring ring-outer"/>
             <path id="dietArc" class="radar-arc diet-arc" d=""></path>
-            <text x="120" y="112" text-anchor="middle" class="radar-pct diet-pct" id="dietPct">0%</text>
-            <text x="120" y="134" text-anchor="middle" class="diet-pct-label">DEL OBJETIVO</text>
+            <text x="120" y="112" text-anchor="middle" class="radar-pct diet-pct" id="dietPct">—</text>
+            <text x="120" y="134" text-anchor="middle" class="diet-pct-label">REGISTROS CON KCAL</text>
           </svg>
           <div class="radar-caption">
-            <span class="radar-label">KCAL DE HOY</span>
-            <span class="radar-day diet-kcal-today" id="kcalConsumedBig">0 kcal</span>
+            <span class="radar-label">ENERGÍA REGISTRADA</span>
+            <span class="radar-day diet-kcal-today" id="kcalConsumedBig">— kcal</span>
           </div>
         </div>
       </header>
@@ -64,40 +64,38 @@
           </div>
           <div class="kcal-summary-grid">
             <div class="kcal-box">
-              <span class="kcal-label">CONSUMIDAS</span>
-              <strong id="kcalConsumed">0 kcal</strong>
+              <span class="kcal-label">REGISTRADAS</span>
+              <strong id="kcalConsumed">— kcal</strong>
             </div>
             <div class="kcal-box">
-              <span class="kcal-label">OBJETIVO</span>
-              <strong id="kcalGoalMini">— kcal</strong>
+              <span class="kcal-label">REGISTROS</span>
+              <strong id="kcalRecordCount">0</strong>
             </div>
-            <div class="kcal-box highlight" id="kcalRemainingBox">
-              <span class="kcal-label">RESTANTES</span>
-              <strong id="kcalRemaining">—</strong>
+            <div class="kcal-box">
+              <span class="kcal-label">CON KCAL</span>
+              <strong id="kcalCoverageMini">—</strong>
             </div>
           </div>
-          <p class="hint" id="kcalSummaryHint">Revisa tu estimación en Perfil físico y decide si quieres aplicarla.</p>
+          <p class="hint" id="kcalSummaryHint">Los valores desconocidos no se cuentan como cero.</p>
 
-          <div class="macro-summary" id="macroSummary" hidden>
-            <div class="macro-chip">
-              <span>PROTEÍNA</span>
-              <strong id="macroProtein">0g</strong>
-            </div>
-            <div class="macro-chip">
-              <span>CARBOS</span>
-              <strong id="macroCarbs">0g</strong>
-            </div>
-            <div class="macro-chip">
-              <span>GRASAS</span>
-              <strong id="macroFat">0g</strong>
-            </div>
+          <div class="basic-card" id="basicNutrition">
+            <div class="basic-title"><h3>MACROS DIARIOS</h3><span>BASIC</span></div>
+            <div id="basicMacros" aria-live="polite"></div>
+            <p class="hint" id="basicMacroEnergy"></p>
+            <p class="hint" id="basicKcalCoverage"></p>
+            <details class="lab-extras">
+              <summary>Más nutrientes · fibra, azúcares, saturadas y sal</summary>
+              <div id="labDaily"></div>
+              <p class="hint">Totales de los registros disponibles. Azúcares y saturadas son partes de otros macros.</p>
+            </details>
+            <div class="basic-actions"><button type="button" class="btn-ghost" id="basicTargets">Editar objetivos</button><button type="button" class="btn-ghost" id="basicClearTargets">Quitar objetivos</button></div>
           </div>
         </section>
 
         <!-- ADHERENCIA MENSUAL -->
         <section class="panel" id="panel-month-calendar">
           <div class="panel-head">
-            <h2>ADHERENCIA MENSUAL <span class="panel-eyebrow">// DIETA</span></h2>
+            <h2>HISTORIAL MENSUAL <span class="panel-eyebrow">// DIETA Y AGUA</span></h2>
           </div>
           <div class="cal-nav">
             <button class="cal-nav-btn" id="calPrevBtn" aria-label="Mes anterior">‹</button>
@@ -118,6 +116,24 @@
             <button class="icon-btn" id="addPackBtn" title="Crear pack">+</button>
           </div>
           <p class="hint">Guarda una comida completa una vez (ej. "Desayuno de fuerza") y añádela entera a cualquier franja con un solo toque.</p>
+          <details class="basic-card basic-plan">
+            <summary><span>Nutrición BASIC</span><small>16 ideas de comidas · plan flexible</small></summary>
+            <p class="hint">Ideas de un plan profesional histórico, adaptables a tus necesidades. Sin recortes automáticos ni porciones universales.</p>
+            <label class="basic-label" for="basicMeal">Elegir comida</label>
+            <select id="basicMeal"></select>
+            <p class="basic-description" id="basicIngredients"></p>
+            <button type="button" class="btn-ghost full" id="basicLogMeal">Preparar registro / pack</button>
+            <p id="basicMealStatus" class="hint" role="status"></p>
+          </details>
+          <details class="basic-card basic-plan" id="weeklyNutrition">
+            <summary><span>Mi semana de comidas</span><small>Planificador · 7 días</small></summary>
+            <p class="hint">Organiza una semana tipo sin modificar tu diario. Puedes ajustar cada comida y reutilizar el menú.</p>
+            <div class="lab-row"><button type="button" class="btn-ghost" id="weekLoad">Cargar ejemplo</button><button type="button" class="btn-ghost" id="weekClear">Vaciar semana</button></div>
+            <label class="basic-label" for="weekDay">Día de la semana</label>
+            <div class="lab-row"><select id="weekDay"></select><button type="button" class="btn-ghost" id="weekToday">Hoy</button></div>
+            <p class="hint" id="weekDateNote"></p>
+            <div id="weekMeals"></div>
+          </details>
           <div class="pack-list" id="packList"></div>
         </section>
 
@@ -126,6 +142,15 @@
           <div class="panel-head">
             <h2>REGISTRO DE COMIDAS <span class="panel-eyebrow">// HOY</span></h2>
           </div>
+          <details class="basic-card basic-plan" id="nutritionLab">
+            <summary><span>Etiquetas nutricionales</span><small>Calcula tu ración · compara productos</small></summary>
+            <p class="hint" id="labSavedCount"></p>
+            <button type="button" class="btn-ghost full" id="labNew">Nueva etiqueta</button>
+            <div class="lab-row"><button type="button" class="btn-ghost" id="labSaved">Usar guardada</button><button type="button" class="btn-ghost" id="labDelete">Eliminar</button></div>
+            <button type="button" class="btn-ghost full" id="labCompare">Comparar dos etiquetas</button>
+            <div id="labCompareResult" aria-live="polite"></div>
+
+          </details>
           <div class="meal-slots" id="mealSlots"></div>
         </section>
 
@@ -141,7 +166,7 @@
         <!-- PERFIL FÍSICO -->
         <section class="panel" id="panel-profile">
           <div class="panel-head">
-            <h2>PERFIL FÍSICO <span class="panel-eyebrow">// CALCULADORA</span></h2>
+            <h2>PERFIL FÍSICO <span class="panel-eyebrow">// NUTRICIÓN</span></h2>
           </div>
 
           <div class="profile-grid">
@@ -155,54 +180,67 @@
             </label>
             <label class="field">
               <span>Edad</span>
-              <input type="number" id="fAge" inputmode="numeric" min="10" max="100">
+              <input type="number" id="fAge" inputmode="numeric" min="13" max="100">
             </label>
             <label class="field">
               <span>Altura (cm)</span>
               <input type="number" id="fHeight" step="0.1" inputmode="decimal" min="120" max="230">
             </label>
             <label class="field">
-              <span>Sexo</span>
+              <span>Dato fisiológico para la fórmula</span>
               <select id="fSex">
                 <option value="">Sin especificar</option><option value="m">Hombre</option>
                 <option value="f">Mujer</option>
               </select>
             </label>
             <label class="field">
-              <span>Actividad</span>
+              <span>Actividad habitual de todo el día</span>
               <select id="fActivity">
-                <option value="1.2">Sedentaria</option>
-                <option value="1.375">Ligera (1-3 días/sem)</option>
-                <option value="1.55">Moderada (3-5 días/sem)</option>
-                <option value="1.725">Alta (6-7 días/sem)</option>
-                <option value="1.9">Muy alta (físico + entreno)</option>
+                <option value="">No definida</option>
+                <option value="seated">Principalmente sentado</option>
+                <option value="mixed">Alterno estar sentado y caminar</option>
+                <option value="active">Gran parte del día de pie y en movimiento</option>
+                <option value="very-active">Trabajo físico o carga deportiva muy alta</option>
               </select>
             </label>
           </div>
 
           <label class="field">Objetivo de nutrición<select id="nutritionMode"><option value="maintain">Mantener peso</option><option value="lose">Perder grasa</option><option value="gain">Ganar masa muscular</option></select></label>
-<p class="hint">Indica tu actividad de todo el día, incluido el trabajo. La intensidad de una sesión no define este nivel.</p>
-<button class="btn-ghost full" id="calcKcalBtn">VER ESTIMACIÓN</button>
-<button class="btn-ghost full" id="clearEstimate">Dejar el diario sin meta calórica</button><p class="hint" id="nutritionStatus" role="status"></p>
-
-          <div class="kcal-result" id="kcalResult" hidden>
-            <div class="kcal-box">
-              <span class="kcal-label">METABOLISMO BASAL (BMR)</span>
-              <strong id="bmrValue">—</strong>
+          <p class="hint">La intensidad del gimnasio no sustituye la actividad diaria. Guardar tu perfil no establece un objetivo calórico.</p>
+          <div class="basic-actions"><button type="button" class="btn-ghost" id="saveNutritionProfile">Guardar perfil físico</button><button type="button" class="btn-ghost" id="logNutritionWeight">Registrar peso de hoy</button></div>
+          <details class="basic-card basic-plan energy-card" id="energyReference">
+            <summary><span>Referencia energética</span><small>Estimación opcional</small></summary>
+            <label class="field"><span>¿Es adecuada una estimación general?</span>
+              <select id="energyContext">
+                <option value="">No contestar / no lo sé</option>
+                <option value="standard">Adulto sin necesidades clínicas especiales conocidas</option>
+                <option value="review">Necesito valoración individual</option>
+              </select>
+            </label>
+            <p class="hint">Elige valoración individual si estás en embarazo o lactancia, tienes una situación clínica o antecedentes de dificultades con la alimentación. No se piden detalles.</p>
+            <button type="button" class="btn-ghost full" id="calcKcalBtn">Ver referencia</button>
+            <div class="kcal-result energy-result" id="kcalResult" hidden>
+              <div class="kcal-box" id="energyRestingBox"><span class="kcal-label">GASTO EN REPOSO ESTIMADO</span><strong id="bmrValue">—</strong></div>
+              <div class="kcal-box" id="energyTotalBox"><span class="kcal-label">ESCENARIO DE GASTO DIARIO</span><strong id="tdeeValue">—</strong></div>
+              <p class="kcal-note" id="mathNote"></p>
             </div>
-            <div class="kcal-box">
-              <span class="kcal-label">MANTENIMIENTO (TDEE)</span>
-              <strong id="tdeeValue">—</strong>
-            </div>
-            <div class="kcal-box highlight">
-              <span class="kcal-label" id="kcalGoalLabel">OBJETIVO DIARIO SUGERIDO</span>
-              <strong id="kcalGoalValue">—</strong>
-            </div>
-            <p class="kcal-note" id="mathNote"></p>
-<button class="btn-ghost full" id="applyEstimate">Aplicar esta estimación</button>
-          </div>
-
-          <div class="weight-progress" id="weightProgress"></div>
+            <p class="hint">La referencia no es una ingesta recomendada ni se aplica al diario. <a href="https://pubmed.ncbi.nlm.nih.gov/26923904/" target="_blank" rel="noopener noreferrer">Fundamento científico</a>.</p>
+          </details>
+          <p class="hint" id="nutritionStatus" role="status"></p>
+          <details class="basic-card basic-plan energy-card" id="professionalNutrition">
+            <summary><span>Mi pauta profesional</span><small>Notas y próxima revisión</small></summary>
+            <label class="field"><span>Orientaciones del dietista-nutricionista / equipo sanitario</span><textarea id="professionalNotes" maxlength="1600" rows="3" placeholder="Orientaciones acordadas, resultados medidos, recuperación o distribución de comidas"></textarea></label>
+            <label class="field"><span>Fecha de próxima revisión (opcional)</span><input id="professionalReview" type="date"></label>
+            <div class="basic-actions"><button type="button" class="btn-ghost" id="saveProfessionalNutrition">Guardar pauta</button><button type="button" class="btn-ghost" id="clearProfessionalNutrition">Borrar pauta</button></div>
+            <p class="hint" id="professionalStatus" role="status">Solo se guarda en tu dispositivo; no se convierte en un límite de calorías.</p>
+          </details>
+          <details class="basic-card basic-plan energy-card">
+            <summary><span>Revisión de datos</span><small>Últimos 14 días</small></summary>
+            <div class="energy-coverage"><div><small>Días con algún registro</small><strong id="energyDays">—</strong></div><div><small>Entradas con kcal conocidas</small><strong id="energyEntries">—</strong></div></div>
+            <p class="hint">Registrar alguna comida no significa registrar el día completo. No se deduce el gasto a partir de estos datos.</p>
+            <div class="weight-progress" id="weightProgress"></div>
+            <p class="hint">El peso puede fluctuar por líquidos y otros factores. No se predice composición corporal ni se cambian objetivos automáticamente.</p>
+          </details>
         </section>
 
         <p class="swipe-hint">→ Desliza o arrastra hacia la derecha para volver al Wayne Protocol</p>
@@ -304,12 +342,24 @@
             <h2>ENTRENAMIENTO <span class="panel-eyebrow">// FORJA FÍSICA</span></h2>
             <button class="icon-btn" id="addExerciseBtn" title="Añadir ejercicio">+</button>
           </div>
-          <form id="walk">
- <div class="walkTitle"><strong>Pasos de hoy</strong><small>Registro manual</small></div>
- <output id="wp-step-label" aria-live="polite"></output><progress id="walkMeter" max="1" value="0"></progress>
- <div class="walkRow"><label class="field">Total de hoy<input required id="wp-today-steps" type="number" inputmode="numeric" min="0" max="100000" step="1"></label>
- <button class="btn-ghost" id="wp-save-steps">Guardar</button></div>
- <small id="walkStatus" role="status"></small></form>
+          <section id="walk" aria-labelledby="walkHeading">
+            <div class="walkTitle"><strong id="walkHeading">WALK PROTOCOL</strong><small id="walkSource">Manual</small></div>
+            <div class="walkHero">
+              <div class="walkRing" aria-hidden="true"><svg viewBox="0 0 110 110"><circle class="walkTrack" cx="55" cy="55" r="46"/><circle id="walkArc" class="walkArc" cx="55" cy="55" r="46" pathLength="100" stroke-dasharray="0 100"/></svg><svg class="walkFoot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18c-2-2-1-5 1-7l3-3 3 3-3 4c-1 2-2 4-4 3ZM12 6c1-3 4-4 6-2s1 5-1 7l-3 3-3-3 1-5Z"/><path d="M7 17l-2 3M17 7l2-3"/></svg></div>
+              <div class="walkNumber"><small>PASOS DE HOY</small><output id="wp-step-label" aria-live="polite">—</output><span id="walkGoalLabel">Sin objetivo</span><progress id="walkMeter" max="1" value="0" aria-label="Progreso de pasos"></progress></div>
+            </div>
+            <div class="walkWeekly"><div class="walkSub"><strong>Últimos 7 días</strong><small id="walkWeekTotal"></small></div><div id="walkHistory" class="walkHistory" role="list" aria-label="Pasos por día"></div></div>
+            <div class="walkConnect">
+              <small id="walkConnectionText">Registro manual disponible.</small>
+              <div class="walkButtons"><button type="button" class="btn-ghost" id="walkConnectBtn" hidden>Conectar</button><button type="button" class="btn-ghost" id="walkSyncBtn" hidden>Sincronizar</button><button type="button" class="btn-ghost" id="walkDisconnectBtn" hidden>Desvincular</button><button type="button" class="btn-ghost" id="walkSettingsBtn" hidden>Ajustes de Salud</button></div>
+              <small id="walkStatus" role="status"></small>
+            </div>
+            <details class="walkOptions"><summary>Registro manual y objetivo</summary>
+              <form id="walkManual"><div class="walkRow"><label class="field">Total de hoy<input required id="wp-today-steps" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="0"></label><button class="btn-ghost" id="wp-save-steps">Guardar manual</button></div></form>
+              <form id="walkGoalForm"><div class="walkRow"><label class="field">Meta diaria (0 = sin meta)<input required id="walkGoalInput" type="number" min="0" max="100000" step="1" inputmode="numeric"></label><button class="btn-ghost">Guardar meta</button></div></form>
+              <p class="hint">Ajusta tu objetivo a tu capacidad. Nunca se suman los pasos de un registro manual y los de salud.</p>
+            </details>
+          </section>
  <div class="training-list" id="trainingList"></div>
 <details class="prefs" id="muscleProtocol"><summary>Muscle Protocol · rangos musculares (beta)</summary><p class="hint">Experiencia registrada, no medición del crecimiento muscular. Descansar no resta XP.</p><div id="muscleRanks"></div><p class="hint" id="muscleUnknown"></p></details>
           <div class="training-total">
@@ -323,6 +373,17 @@
 
           <div class="cal-divider"><span>MIS RUTINAS</span></div>
           <p class="hint">Guarda una rutina completa una vez y añádela entera con un toque, igual que los packs de comida.</p>
+          <details class="basic-card basic-plan">
+            <summary><span>Hipertrofia BASIC</span><small>12 semanas · 4 sesiones</small></summary>
+            <p class="hint">Bloque de gimnasio para personas con experiencia. Escoge una sesión, adapta cargas y volumen y deja tiempo de recuperación.</p>
+            <label class="basic-label" for="basicDay">Sesión del bloque</label>
+            <select id="basicDay"></select>
+            <p class="basic-description" id="basicSessionCount"></p>
+            <ul id="basicExercises" class="basic-list"></ul>
+            <p class="hint">Las superseries y el rest-pause del original son opcionales. No es necesario entrenar al fallo. BASIC identifica el plan, no su dificultad.</p>
+            <button type="button" class="btn-ghost full" id="basicLoadDay">Cargar sesión de hoy</button>
+            <p class="hint" id="basicTrainingStatus" role="status"></p>
+          </details>
           <div class="pack-list" id="trainingPackList"></div>
           <button class="btn-ghost full" id="addTrainingPackBtn" style="margin-top:8px;">+ CREAR RUTINA</button>
 
@@ -433,13 +494,14 @@
         <div class="dk-req-actions">
           <button class="dk-btn dk-btn-primary" id="dkTimerBtn"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg> INICIAR SESIÓN</button>
           <button class="dk-btn" id="dkAddMinBtn">+ MINUTOS</button>
+          <button class="dk-btn" id="dkRestBtn">Día de recuperación</button>
         </div>
       </div>
 
       <div class="dk-req">
         <div class="dk-req-head">
           <span class="dk-req-name">DIETA</span>
-          <span class="dk-req-value" id="dkFoodValue">0 / 1600 kcal</span>
+          <span class="dk-req-value" id="dkFoodValue">Sin registros</span>
         </div>
         <div class="dk-bar dk-bar-band">
           <div class="dk-bar-fill" id="dkFoodBar"></div>
@@ -518,7 +580,7 @@
 
     </details>
 <details class="prefs"><summary>Caballero Oscuro <small>Winter Arc</small></summary>
-<p class="hint">20 min de ejercicio y meta calórica diaria. Un fallo reinicia la racha.</p>
+<p class="hint">Actividad, recuperación y registro de hábitos. Sin objetivo calórico obligatorio.</p>
 <button class="btn-ghost full dk-activate-btn" id="dkActivateBtn">ACTIVAR CABALLERO OSCURO</button>
     <p class="hint" id="dkProfileStatus">Modo inactivo.</p>
 
@@ -535,6 +597,7 @@
 <details class="prefs"><summary>Feedback y recompensas</summary><label class="pfs-option"><input type="checkbox" id="pfs-sound"> Sonidos de confirmación</label><label class="pfs-option"><input type="checkbox" id="pfs-visual"> Feedback visual</label><label class="pfs-option"><input type="checkbox" id="pfs-xp"> Animación de XP y rangos</label><button class="btn-ghost" id="pfs-preview">Probar feedback</button></details><details class="prefs"><summary>Cuenta y permisos</summary>
 <div class="backup-actions"><button class="backup-btn" id="privacyBtn">PRIVACIDAD Y DATOS</button><button class="backup-btn" id="permissionsBtn" title="Revisar permisos de la app">PERMISOS</button><button class="backup-btn" id="profileGoogleBtn">Google · próximamente</button></div>
 <p class="hint">La vinculación no sincroniza tu historial.</p></details>
+<details class="prefs" id="androidBuildPanel" hidden><summary>Aplicación Android</summary><p class="hint" id="androidBuildInfo">Consultando versión…</p><p class="hint">Los datos web y Android se guardan por separado. Transfiere tu diario con una copia de seguridad.</p><a class="btn-ghost native-build-link" href="https://github.com/AAT2003nk/WAYNE-PROTOCOL-v1.2/actions" target="_blank" rel="noopener noreferrer">Ver compilaciones</a></details>
   </div>
 </div>
 
@@ -607,6 +670,7 @@
   <div class="session-set-row">
     <span class="session-set-num"></span>
     <span class="session-set-info"></span>
+    <button type="button" class="session-set-edit" aria-label="Editar serie" title="Editar serie"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20H4v-8L15 1l8 8-11 11zM12 4l8 8"/></svg></button>
     <button class="session-set-tick" aria-label="Marcar serie"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button>
     <button class="session-set-remove">×</button>
   </div>
@@ -681,20 +745,47 @@
 
     <details id="catalog" class="prefs"><summary>Biblioteca de ejercicios</summary>
 <select id="browseMove" aria-label="Consultar ejercicio"></select><div id="browsePreview"></div></details>
-<div class="session-set-list" id="sessionSetList"></div>
+<p class="hint" id="basicSetNote" hidden></p>
+    <div class="session-set-list" id="sessionSetList"></div>
 
     <button class="btn-ghost full" id="sessionAddSetBtn" style="margin-top:10px;">+ AÑADIR SERIE</button>
   </div>
 </div>
 
 <!-- ESCÁNER DE CÓDIGO DE BARRAS -->
-<div class="scanner-overlay" id="scannerOverlay" hidden>
-  <div class="scanner-frame">
-    <video id="scannerVideo" class="scanner-video" playsinline muted></video>
-    <div class="scanner-reticle"></div>
+<div class="scanner-overlay" id="scannerOverlay" role="dialog" aria-modal="true" aria-labelledby="scannerTitle" hidden>
+  <div class="scanner-shell">
+    <div class="scanner-header">
+      <div><h2 id="scannerTitle">Escáner de productos</h2><p id="scannerState" class="scanner-state">EN ESPERA</p></div>
+      <button type="button" class="scanner-close" id="scannerCloseBtn" aria-label="Cerrar escáner"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="scanner-frame" id="scannerFrame">
+      <video id="scannerVideo" class="scanner-video" playsinline muted autoplay aria-label="Vista de la cámara"></video>
+      <div class="scanner-reticle" aria-hidden="true"><span></span><i></i></div>
+      <div class="scanner-preview-message" id="scannerPreviewMessage"></div>
+    </div>
+    <div class="scanner-info" aria-live="polite">
+      <p class="scanner-status" id="scannerStatus">Listo para escanear</p>
+      <p id="scannerHint" class="scanner-hint"></p>
+    </div>
+    <button type="button" id="scannerStartBtn" class="scanner-primary">Abrir cámara</button>
+    <button type="button" id="scannerSettingsBtn" class="scanner-secondary" hidden>Abrir ajustes de Android</button>
+    <div id="scannerControls" class="scanner-controls">
+      <div class="scanner-tools">
+        <button type="button" id="scannerTorchBtn" aria-pressed="false" disabled><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3l-2 4v11h-4V10L8 6V3ZM8 6h8M10 14h4"/></svg><span id="scannerTorchLabel">Linterna</span></button>
+        <button type="button" id="scannerSwitchBtn" disabled><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM9 13a3 3 0 1 0 6 0M3 4h3m12 0h3"/></svg><span>Cambiar cámara</span></button>
+      </div>
+      <p class="scanner-tool-note" id="scannerTorchNote"></p>
+      <button type="button" id="scannerManualBtn" class="scanner-secondary"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m4-14v14m4-14v14m3-14v14m4-14v14m3-14v14"/></svg> Introducir código</button>
+      <div id="scannerCodeWrap" class="scanner-code" hidden>
+        <label for="scannerCode">Código de barras</label>
+        <input id="scannerCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" placeholder="8–14 dígitos">
+        <div class="scanner-tools"><button type="button" id="scannerCodeCancel">Volver</button><button type="button" id="scannerCodeSubmit" class="scanner-primary">Buscar</button></div>
+      </div>
+      <button type="button" id="scannerSkipBtn" class="scanner-secondary scanner-skip">Registrar alimento sin código</button>
+    </div>
+    <p id="scannerPrivacy" class="scanner-privacy"></p>
   </div>
-  <p class="scanner-status" id="scannerStatus">Apunta al código de barras del producto...</p>
-  <button class="scanner-close" id="scannerCloseBtn"><svg class="wp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> CANCELAR</button>
 </div>
 
 <!-- TOAST DE DESHACER -->
@@ -723,12 +814,18 @@
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js" crossorigin="anonymous" defer></script>
 <script src="guides.js"></script>
 <script src="icons.js"></script>
+<script src="energy.js"></script>
 <script src="app.js"></script>
 <script src="onboarding.js"></script>
+<script src="basic.js"></script>
+<script src="nutrition.js"></script>
+<script src="scanner.js"></script>
 <script src="progress.js"></script>
 <script src="feedback.js"></script>
+<script src="walk.js"></script>
+<script src="native-shell.js"></script>
 </body>
 </html>

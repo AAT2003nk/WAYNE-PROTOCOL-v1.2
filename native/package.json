@@ -1,0 +1,25 @@
+{
+  "name": "wayne-protocol-native",
+  "version": "2.4.0-rc.10",
+  "private": true,
+  "scripts": {
+    "prepare:web": "node tools/prepare.mjs web",
+    "setup:android": "node tools/prepare.mjs android",
+    "setup:ios": "node tools/prepare.mjs ios",
+    "sync": "node tools/prepare.mjs sync",
+    "build:android": "node tools/build-android.mjs",
+    "test": "node ../tests/regression.cjs && node ../tests/android-project.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.5.3",
+    "@capacitor/android": "8.5.3",
+    "@capacitor/ios": "8.5.3",
+    "@wayneprotocol/health": "file:./plugins/wayne-health",
+    "@zxing/library": "0.20.0",
+    "@capacitor/app": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3",
+    "esbuild": "^0.25.0"
+  }
+}

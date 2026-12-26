@@ -83,3 +83,60 @@ Nuevo modo de hiperenfoque activable desde Perfil: rutina militar con mínimo 20
 ## v2.4 RC4
 - Iconografía SVG local y README orientado al producto web y su arquitectura.
 - Actualización de caché para distribuir los nuevos recursos.
+
+
+## v2.4 RC5 — BASIC
+
+- Cuatro sesiones de hipertrofia BASIC con 33 movimientos, series planificadas, edición de carga y reps reales y notas de técnicas opcionales.
+- Clasificación muscular de los movimientos del bloque y cuatro grupos adicionales.
+- Nueve propuestas de comidas BASIC, registro de raciones reales y packs reutilizables.
+- Objetivos de macros opcionales y seguimiento de datos disponibles; sin recortes automáticos ni cambio de objetivo energético.
+- Corregida la interpretación de macros desconocidos y el cálculo de macros por ración en nuevas consultas de alimentos.
+- Caché PWA actualizada; datos y preferencias anteriores conservados.
+
+
+## v2.4 RC6 — Nutrition Lab
+
+- Planificador de semana tipo editable, independiente del registro de consumo.
+- 16 ideas de comidas BASIC; 7 nuevas variantes inspiradas en una pauta histórica de tres comidas, sin restricciones automáticas.
+- Biblioteca local de etiquetas por 100 g, 100 ml o ración declarada. Cálculo de la porción real, revisión previa, comparación por bases equivalentes y seguimiento de nutrientes adicionales.
+- Open Food Facts: selección explícita de unidad y cantidad, sin mezclar bases ni convertir masa a volumen, conservación de datos ausentes.
+- Resumen energético identifica registros incompletos; no presiona con un saldo de kcal cuando faltan datos.
+- Winter Arc conserva modo de enfoque y registros, pero elimina el límite energético como condición del día y admite recuperación.
+- Actualización de caché PWA. No se incluyen los documentos originales ni datos identificativos.
+
+
+## v2.4 RC7 — Scanner & Camera
+
+- Permisos de cámara: diagnóstico real mediante una solicitud explícita, errores diferenciados y recuperación orientada a Chrome/Android y Safari/iOS.
+- Escáner adaptado a la estética del tema activo, con cámara trasera preferente, marco animado, cambio de cámara, linterna según capacidades y recuperación cuando no hay lector o conexión.
+- Entrada manual EAN/UPC/GTIN, registro sin código y consulta de producto con timeout y cancelación.
+- Cierre y liberación de pistas de cámara al cancelar, cambiar de cámara, consultar un código o abandonar la pantalla. Las solicitudes que terminan tarde también liberan sus pistas.
+- El service worker incluye el nuevo módulo y puede servir la dependencia ZXing exacta desde caché cuando está disponible.
+- Sin cambios en los datos nutricionales, rutinas, temas o perfil de RC6.
+
+
+## v2.4 RC8 — Walk Protocol
+- Nuevo panel de pasos en Entrenamiento: total diario, meta editable, indicador de progreso y últimos siete días.
+- Conservación del registro manual y de los datos anteriores; separación entre los totales manuales y los agregados de Salud.
+- Proyecto móvil Capacitor 8 con Health Connect (Kotlin) y HealthKit (Swift), lectura exclusiva de pasos, sincronización en primer plano y eliminación de datos importados al desvincular.
+- Los permisos se recuperan sin reinstalar; los datos ausentes no se convierten en cero y los errores conservan el último registro con su fecha.
+- Actualización del caché PWA. La integración nativa requiere compilación, firma y pruebas reales antes de publicar.
+
+
+## v2.4 RC9 — Nutrition Protocol
+- Eliminado el tutorial de lectura de etiquetas; se conservan captura, cálculo de raciones, biblioteca y comparación.
+- Se archivan las metas energéticas antiguas sin borrar el diario. Se retiran déficit/superávit automáticos, calorías restantes y señales de exceso.
+- Referencia energética opcional: gasto en reposo redondeado y escenarios explícitos de actividad; sin prescripción ni cálculo automático en perfiles fuera del ámbito.
+- Guardado independiente del perfil, registro explícito del peso, pauta profesional local y revisión descriptiva de datos de 14 días.
+- Diario con recuento de valores energéticos conocidos, procedencia de los registros y calendario sin penalización por ausencia de datos.
+- Se conservan Walk Protocol, Muscle Protocol, BASIC, escáner, temas y proyecto móvil de RC8. El nuevo módulo se incluye en el caché y empaquetado nativo.
+
+
+## v2.4 RC10 — Android Preview
+- Preparación reproducible del proyecto Android a partir de Capacitor 8, con icono y configuración nativa, SDK 36 y APK de pruebas por GitHub Actions.
+- Permisos reales de Android para cámara y notificaciones, acceso a ajustes de la app y Health Connect. Notificaciones opcionales al utilizar la app, sin alarmas en segundo plano.
+- Copias JSON mediante el selector de documentos de Android, sin permisos generales de almacenamiento; la misma estructura que la web.
+- Navegación con el botón Atrás y gestión de cámara al salir; consulta del número de compilación.
+- Firma de pruebas opcional persistente mediante un secreto de GitHub, con compilaciones efímeras separadas si falta. Sin OTA ni publicación en Play.
+- Se mantiene Nutrition Protocol de RC9, Muscle Protocol, temas, scanner y Walk Protocol para web. Pruebas nativas en dispositivo y compilación real pendientes de ejecutar el workflow.

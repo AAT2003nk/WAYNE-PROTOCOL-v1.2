@@ -3154,3 +3154,182 @@ body.fluid #wp-onboard :is(select,input){font-size:16px}
 .wp-icon{display:inline-block;width:1em;height:1em;min-width:0;max-width:100%;max-height:100%;flex-shrink:0;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .icon-btn .wp-icon,.sheet-close .wp-icon,.profile-avatar-edit .wp-icon,.ex-session-btn .wp-icon,.session-set-tick .wp-icon{width:1em;height:1em;vertical-align:middle}
 .modal-list-btn .wp-icon{margin-inline-end:.4em}.celebration-emoji .wp-icon{width:1em;height:1em}
+
+/* BASIC: hereda la paleta, mantiene el espacio de interacción en móvil. */
+.basic-card{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-panel-2);min-width:0;color:var(--text)}
+.basic-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.basic-title h3{margin:0;font:700 13px var(--font-display);letter-spacing:1px}
+.basic-title span{font-size:10px;color:var(--accent);letter-spacing:1.5px}
+.basic-macro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin:12px 0;font-size:12px}
+.basic-macro strong{color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
+.basic-macro progress{grid-column:1/-1;width:100%;height:6px;accent-color:var(--accent)}
+.basic-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.basic-actions button{flex:1}
+.basic-card :is(button,select){min-height:44px}
+.basic-plan summary{display:flex;align-items:flex-start;flex-direction:column;gap:4px;position:relative;padding-right:26px;cursor:pointer;list-style:none}
+.basic-plan summary::-webkit-details-marker{display:none}
+.basic-plan summary:after{content:"+";position:absolute;right:2px;top:3px;color:var(--accent);font-size:20px}
+.basic-plan[open] summary:after{content:"−"}
+.basic-plan summary span{font:700 15px var(--font-display);color:var(--text)}
+.basic-plan summary small{font-size:11px;color:var(--text-dim)}
+.basic-label{display:block;color:var(--text-dim);font-size:12px;margin:12px 0 6px}
+.basic-card select{width:100%;max-width:100%;background:var(--bg-panel);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:8px;font-size:16px}
+.basic-description{font-size:12px;line-height:1.55;margin:10px 0;color:var(--text)}
+.basic-list{list-style:none;padding:0;margin:6px 0 14px}
+.basic-exercise{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.basic-reps{color:var(--accent);font-size:11px;text-align:right;max-width:106px}
+.basic-note{grid-column:1/-1;color:var(--text-dim);font-size:11px;line-height:1.45}
+.basic-card :is(button,select,summary):focus-visible,.session-set-edit:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.session-set-edit{flex:0 0 36px;width:36px;height:40px;border:0;background:transparent;color:var(--text-dim);display:grid;place-items:center;cursor:pointer}
+.session-set-edit .wp-icon{width:16px;height:16px}
+.session-set-row{gap:6px}
+.session-set-row .session-set-info{min-width:0;overflow-wrap:anywhere}
+.session-set-row .session-set-tick{flex:none}
+.session-set-row .session-set-remove{min-height:40px;min-width:24px}
+
+#modalOverlay{z-index:110}
+#modalOverlay .modal-box{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}
+.session-set-row .session-set-edit,.session-set-row .session-set-remove,.session-set-row .session-set-tick{min-height:44px;min-width:36px}
+
+/* Nutrition Lab: paneles compactos, comparaciones legibles, tema heredado */
+.lab-row{display:flex;align-items:center;gap:8px;margin:9px 0;flex-wrap:wrap}
+.lab-row>*{flex:1;min-width:0}
+.lab-row select{flex:2}
+.lab-row button{font-size:11px;letter-spacing:0;white-space:normal}
+.lab-extras{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.lab-extras summary{color:var(--text);font-size:12px;line-height:1.55;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;padding-right:24px;position:relative}
+.lab-extras summary:after{content:"+";position:absolute;right:4px;color:var(--accent);font-size:16px}
+.lab-extras[open] summary:after{content:"−"}
+.lab-extras summary::-webkit-details-marker{display:none}
+.lab-total{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:8px 0;font-size:12px;border-top:1px solid var(--line)}
+.lab-total strong{font-variant-numeric:tabular-nums}
+.lab-guide{padding-left:18px;font-size:12px;line-height:1.6;color:var(--text)}
+.lab-guide li{margin:8px 0}
+.lab-extras a{color:var(--accent);text-decoration:underline}
+.lab-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0;font-size:11px;line-height:1.5}
+.lab-table caption{text-align:left;color:var(--text-dim);margin-bottom:8px}
+.lab-table :is(td,th){border-bottom:1px solid var(--line);padding:8px 4px;overflow-wrap:anywhere;vertical-align:top}
+.lab-table thead th{color:var(--accent);font-size:11px;font-weight:600}
+.lab-table td{text-align:center;font-variant-numeric:tabular-nums}
+.lab-table tbody th{text-align:left;font-weight:400}
+.week-meal-row{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;align-items:center}
+.week-meal-copy{display:grid;gap:6px;min-width:0}
+.week-meal-copy strong{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.week-meal-actions{display:flex;flex-direction:column;gap:5px}
+.week-meal-actions button{font-size:10px;letter-spacing:0;padding:8px;min-height:44px}
+.lab-row .btn-ghost:disabled,#nutritionLab button:disabled{opacity:.45;cursor:default}
+.lab-row button:focus-visible,.lab-extras summary:focus-visible,.week-meal-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#modalFields input{font-size:16px}
+
+/* RC7: scanning interface, shared by camera diagnostics and food registration. */
+body.scanner-open{overflow:hidden}
+#scannerOverlay{
+  z-index:220;display:block;overflow:auto;overscroll-behavior:contain;
+  background:var(--bg);color:var(--text);padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+}
+.scanner-shell{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.scanner-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:4px 0}
+.scanner-header h2{margin:0;font:700 clamp(19px,5.5vw,25px)/1.2 var(--font-display)}
+.scanner-state{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--text-dim);font:500 10px var(--font-mono);letter-spacing:1.6px}
+.scanner-state:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--text-dim)}
+#scannerOverlay[data-state="live"] .scanner-state:before,#scannerOverlay[data-state="ready"] .scanner-state:before{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+#scannerOverlay[data-state="error"] .scanner-state:before{background:var(--amber)}
+#scannerOverlay .scanner-close{color:var(--text);border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0}
+#scannerOverlay .scanner-close svg{width:20px;height:20px}
+#scannerOverlay .scanner-frame{width:100%;aspect-ratio:4/3;max-height:46vh;min-height:180px;border:1px solid var(--accent-dim);border-radius:14px;position:relative;overflow:hidden;background:#080b0f}
+#scannerOverlay .scanner-video{display:block;width:100%;height:100%;object-fit:contain;background:#080b0f}
+#scannerOverlay .scanner-reticle{inset:23% 10%;border:0;border-radius:8px;box-shadow:none;background:linear-gradient(var(--accent),var(--accent)) top left/28px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top left/2px 28px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/28px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/2px 28px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/28px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/2px 28px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/28px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/2px 28px no-repeat;opacity:.5}
+#scannerOverlay[data-state="live"] .scanner-reticle{opacity:1;box-shadow:0 0 0 1000px #0005}
+.scanner-reticle i{display:none;position:absolute;left:8px;right:8px;top:50%;height:1px;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+#scannerOverlay[data-state="live"] .scanner-reticle i{display:block;animation:scannerSweep 2.8s ease-in-out infinite alternate}
+@keyframes scannerSweep{from{top:12%}to{top:88%}}
+.scanner-preview-message{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:35px;color:#b8c5cb;font:600 13px var(--font-display);pointer-events:none}
+.scanner-preview-message:empty{display:none}
+.scanner-info{padding:14px;background:var(--bg-panel);border:1px solid var(--line);border-radius:12px}
+#scannerOverlay .scanner-status{margin:0;max-width:none;text-align:left;color:var(--text);font:700 14px/1.45 var(--font-display)}
+.scanner-hint,.scanner-privacy,.scanner-tool-note{margin:7px 0 0;color:var(--text-dim);font:12px/1.6 var(--font-mono);overflow-wrap:anywhere}
+.scanner-controls{display:flex;flex-direction:column;gap:9px}
+.scanner-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#scannerOverlay button{cursor:pointer;min-height:44px;font:600 12px var(--font-display);letter-spacing:.25px}
+.scanner-tools button,.scanner-secondary,.scanner-primary{width:100%;border-radius:10px;border:1px solid var(--line);padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);background:var(--bg-panel);font:inherit;min-width:0}
+.scanner-tools button{min-height:58px;flex-direction:column;text-align:center;line-height:1.4}
+.scanner-controls svg{width:19px;height:19px}
+.scanner-controls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)}
+#scannerOverlay button:disabled{opacity:.42;cursor:default}
+#scannerOverlay .scanner-primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.scanner-secondary{border-color:var(--accent-dim)}
+.scanner-tool-note{font-size:11px;margin:0}
+.scanner-tool-note:empty{display:none}
+.scanner-skip{border-color:transparent;background:transparent;color:var(--text-dim);font-size:11px}
+.scanner-code{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg-panel)}
+.scanner-code label{font-size:12px;color:var(--text-dim)}
+.scanner-code input{width:100%;min-height:44px;box-sizing:border-box;font:16px var(--font-mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:10px;letter-spacing:1px}
+.scanner-code .scanner-tools button{min-height:44px}
+.scanner-privacy{font-size:11px;margin:0;text-align:center}
+#scannerOverlay :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(min-height:850px){.scanner-shell{margin-top:24px}}
+@media(prefers-reduced-motion:reduce){.scanner-reticle i{animation:none!important}}
+
+/* RC8 · Walk Protocol */
+#walk {padding:16px; overflow:hidden}
+#walk [hidden]{display:none!important}
+#walk .walkTitle strong{letter-spacing:.08em}
+#walkSource{border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.walkHero{display:flex;align-items:center;gap:18px;padding:16px 0}
+.walkRing{position:relative;flex:0 0 96px;width:96px;height:96px}
+.walkRing>svg:first-child{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:6}
+.walkTrack{stroke:var(--line)}
+.walkArc{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .45s ease}
+.walkFoot{position:absolute;width:34px;height:34px;inset:0;margin:auto;color:var(--accent)}
+.walkNumber{flex:1;min-width:0}
+#walk #wp-step-label{font-size:clamp(28px,7vw,40px);font-variant-numeric:tabular-nums;line-height:1.15;margin:1px 0 4px;overflow-wrap:anywhere}
+#walkGoalLabel{display:block;color:var(--text-dim);font-size:12px}
+#walkMeter{height:5px;margin:9px 0 0}
+.walkSub{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px}
+.walkWeekly{padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.walkHistory{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.walkDay{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-dim);font-size:10px;font-variant-numeric:tabular-nums}
+.walkBarTrack{height:46px;width:100%;max-width:23px;border-radius:4px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden}
+.walkBarFill{background:var(--accent);width:100%;border-radius:3px;opacity:.72}
+.walkDay:last-child .walkBarFill{opacity:1}
+.walkDayCount{white-space:nowrap;letter-spacing:-.04em}
+.walkDayName{text-transform:capitalize}
+.walkConnect{padding:12px 0}
+#walkConnectionText{display:block;line-height:1.5}
+.walkButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.walkButtons:has(button:enabled:not([hidden])) button{min-height:44px}
+.walkOptions summary{cursor:pointer;color:var(--text);padding:10px 0;border-top:1px solid var(--line);font-size:12px;font-weight:700}
+.walkOptions .walkRow{margin-top:8px}
+#walk .walkRow button{height:auto;min-height:44px;max-width:48%;white-space:normal}
+@media(prefers-reduced-motion:reduce){.walkArc{transition:none}}
+
+/* RC9 · Nutrition Protocol: neutral data and optional reference. */
+#screenDiet .cal-failed{background:transparent;border-color:var(--line);color:var(--text-dim)}
+#screenDiet .cal-dot-failed{background:var(--line)}
+#screenDiet .cal-good{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent);color:var(--text)}
+#screenDiet .cal-dot-good{background:var(--accent)}
+#screenDiet .kcal-summary-grid .kcal-box{min-width:0}
+#screenDiet .kcal-summary-grid strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.energy-card{margin-top:12px}
+.energy-card .field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.energy-card textarea{width:100%;min-height:84px;resize:vertical;box-sizing:border-box;font:inherit;color:var(--text);background:var(--bg-panel-2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.energy-card .kcal-box{gap:12px;flex-wrap:wrap}
+.energy-card .kcal-box strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:start}
+.energy-card .kcal-note{font-size:12px}
+.energy-card .hint{line-height:1.55}
+.energy-coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.energy-coverage>div{border:1px solid var(--line);background:var(--bg-panel-2);padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.energy-coverage small{color:var(--text-dim);line-height:1.3}
+.energy-coverage strong{color:var(--accent);font-family:var(--font-display);font-size:18px;font-variant-numeric:tabular-nums}
+#weightProgress{font-size:12px;line-height:1.5}
+.meal-entry-source{font-size:10px;color:var(--text-dim);flex-basis:100%;line-height:1.3}
+#energyReference #kcalResult[hidden]{display:none!important}
+
+#dietPct{font-size:30px;font-variant-numeric:tabular-nums}
+#energyReference #kcalResult [hidden]{display:none!important}
+
+/* Android bridge additions; original web theme stays intact. */
+#androidBuildPanel[hidden],#scannerSettingsBtn[hidden],#walkSettingsBtn[hidden]{display:none!important}
+.native-build-link{display:block;text-decoration:none;text-align:center;padding:11px 8px;min-height:44px}
+.wayne-native-android #profileOverlay .backup-actions{flex-wrap:wrap}
+.wayne-native-android #scannerSettingsBtn{min-height:44px}

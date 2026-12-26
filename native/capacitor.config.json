@@ -1,0 +1,19 @@
+{
+  "appId": "com.qartzstudios.wayneprotocol",
+  "appName": "Wayne Protocol",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#05080a",
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}

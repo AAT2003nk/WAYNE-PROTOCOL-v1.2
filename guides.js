@@ -79,6 +79,13 @@ async function showMove(name){
    panel.prepend(sketch(m));panel.hidden=false;
    el('exerciseGuideName').textContent=m[1];el('exerciseGuideDesc').textContent=m[2];return;
  }
+ const basic=window.basicGuide?.(name);
+ if(basic){
+   panel.hidden=false;
+   el('exerciseGuideName').textContent=basic.muscles;
+   el('exerciseGuideDesc').textContent=basic.cue;
+   return;
+ }
  loading.hidden=false;
  const timer=setTimeout(()=>request.abort(),5500);
  try{
